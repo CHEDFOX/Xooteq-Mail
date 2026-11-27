@@ -572,6 +572,32 @@ npm run typecheck
 XM_EMAIL=… XM_PASSWORD=… python3 test/e2e.py   # end to end against a local Stalwart
 ```
 
+## Deploying: main goes live by itself
+
+A push to `main` is the deploy, once this repo has the Actions secrets `VPS_SSH_KEY` and
+`VPS_KNOWN_HOSTS` (without them, deploy by hand). GitHub first checks the forms service
+(tests) and the dashboard (typecheck, tests, build), then logs in to the VPS with a key
+that can run only `deploy/ship.sh`. That script moves the server's checkout to `main`
+(fast-forward only: if the checkout has edits or commits of its own, it stops and says so),
+rebuilds the forms service, and runs `workspace-setup.sh`, the usual update.
+
+```
+sudo ~/xooteq-mail/deploy/ship.sh        # deploy by hand, on the VPS
+```
+
+**The key, once, on the VPS** (as the user whose `~/xooteq-mail` it is):
+
+```bash
+ssh-keygen -t ed25519 -f ~/xooteq-mail-deploy -N "" -C xooteq-mail-deploy
+echo "command=\"$HOME/xooteq-mail/deploy/ship.sh\",restrict $(cat ~/xooteq-mail-deploy.pub)" | sudo tee -a /root/.ssh/authorized_keys
+cat ~/xooteq-mail-deploy           # the private key: the secret VPS_SSH_KEY
+ssh-keyscan -t ed25519 91.108.104.168   # the host line: the secret VPS_KNOWN_HOSTS
+rm ~/xooteq-mail-deploy ~/xooteq-mail-deploy.pub
+```
+
+Then GitHub → this repo → Settings → Secrets and variables → Actions → *New repository
+secret*, once for each. The key logs in as root but can only run `ship.sh`, whatever it asks.
+
 ## When a code does not arrive
 
 0. `./test.py --api … --smtp … --supabase … --anon …` (above) says which of the
