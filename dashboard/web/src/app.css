@@ -581,8 +581,17 @@ code, .mono { font-family: var(--mono); font-size: 0.92em; }
 .list-title h2 { font-size: 17px; font-weight: 680; letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .list-sub { color: var(--ink-3); font-size: 12.5px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .list-title.is-bulk { padding-left: 0; gap: 2px; }
-.addr-filter { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 0 2px 4px; }
-.addr-filter::-webkit-scrollbar { display: none; }
+/* The address filters scroll sideways when there are more than fit (MailView AddrFilter: the wheel scrolls them too).
+   A thin bar shows while hovered; an edge fades on the side that has more. */
+.addr-filter { display: flex; gap: 6px; overflow-x: auto; overscroll-behavior-x: contain; padding: 0 2px 6px;
+  scrollbar-width: thin; scrollbar-color: transparent transparent; --fl: 0px; --fr: 0px;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 var(--fl), #000 calc(100% - var(--fr)), transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 var(--fl), #000 calc(100% - var(--fr)), transparent 100%); }
+.addr-filter:hover { scrollbar-color: var(--line) transparent; }
+.addr-filter.fade-l { --fl: 28px; } .addr-filter.fade-r { --fr: 28px; }
+.addr-filter::-webkit-scrollbar { height: 4px; }
+.addr-filter::-webkit-scrollbar-thumb { background: transparent; border-radius: 2px; }
+.addr-filter:hover::-webkit-scrollbar-thumb { background: var(--line); }
 .addr-chip {
   flex: none; display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 11px; border-radius: 14px;
   border: 1px solid var(--line); background: var(--panel); color: var(--ink-2); font-size: 12.5px; font-weight: 560; white-space: nowrap;

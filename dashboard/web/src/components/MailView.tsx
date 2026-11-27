@@ -319,7 +319,7 @@ export function MailView({ route, company }: { route: MailRoute; company: Compan
         </div>
       )}
       {showAddrs && (
-        <div className="addr-filter" role="radiogroup" aria-label="Show mail for">
+        <AddrFilter active={activeAddr}>
           <button type="button" role="radio" aria-checked={!activeAddr} className={cls("addr-chip", !activeAddr && "is-on")} onClick={() => setAddr("")}>All</button>
           {company.addresses.map((a) => {
             const n = box === "inbox" ? addrFolder(a.email)?.unread ?? 0 : 0;
@@ -331,7 +331,7 @@ export function MailView({ route, company }: { route: MailRoute; company: Compan
               </button>
             );
           })}
-        </div>
+        </AddrFilter>
       )}
     </header>
   );
@@ -378,4 +378,37 @@ function emptyFor(box: string, email: string | undefined, c: Company): { title: 
 
 export function NoCompany() {
   return <Empty icon={<Mail size={22} />} title="No such company">It may have been removed from the dashboard.</Empty>;
+}
+
+/** The row of address filters over the list. With more addresses than fit it scrolls sideways: a mouse wheel scrolls
+ *  it (a wheel only goes up and down, so the row was unreachable without a trackpad), a thin bar shows while it is
+ *  hovered, an edge fades on whichever side has more, and the address picked is kept in view. */
+function AddrFilter({ active, children }: { active: string; children: React.ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [edges, setEdges] = useState({ l: false, r: false });
+  const measure = useCallback(() => {
+    const el = ref.current; if (!el) return;
+    setEdges({ l: el.scrollLeft > 2, r: el.scrollLeft + el.clientWidth < el.scrollWidth - 2 });
+  }, []);
+  useEffect(() => {
+    const el = ref.current; if (!el) return;
+    const onWheel = (e: WheelEvent) => {
+      if (el.scrollWidth <= el.clientWidth || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;   // a trackpad's own sideways swipe is left alone
+      e.preventDefault();
+      el.scrollLeft += e.deltaY * (e.deltaMode === 1 ? 16 : 1);
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    el.addEventListener("scroll", measure, { passive: true });
+    const ro = new ResizeObserver(measure); ro.observe(el);
+    measure();
+    return () => { el.removeEventListener("wheel", onWheel); el.removeEventListener("scroll", measure); ro.disconnect(); };
+  }, [measure]);
+  useEffect(() => {
+    ref.current?.querySelector<HTMLElement>(".addr-chip.is-on")?.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" });
+  }, [active]);
+  return (
+    <div ref={ref} className={cls("addr-filter", edges.l && "fade-l", edges.r && "fade-r")} role="radiogroup" aria-label="Show mail for">
+      {children}
+    </div>
+  );
 }
