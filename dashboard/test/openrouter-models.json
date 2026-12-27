@@ -1,0 +1,414 @@
+{
+ "data": [
+  {
+   "id": "anthropic/claude-haiku-5.5",
+   "canonical_slug": "anthropic/claude-haiku-5.5-20261007",
+   "name": "Anthropic: Claude Haiku 5.5",
+   "pricing": {
+    "prompt": "0.0000001",
+    "completion": "0.0000005"
+   },
+   "expiration_date": null
+  },
+  {
+   "id": "anthropic/claude-sonnet-5.5",
+   "canonical_slug": "anthropic/claude-sonnet-5.5-20260928",
+   "name": "Anthropic: Claude Sonnet 5.5",
+   "pricing": {
+    "prompt": "0.000002",
+    "completion": "0.00001"
+   },
+   "expiration_date": null
+  },
+  {
+   "id": "google/gemini-3.1-flash-lite",
+   "canonical_slug": "google/gemini-3.1-flash-lite-20260507",
+   "name": "Google: Gemini 3.1 Flash Lite",
+   "pricing": {
+    "prompt": "0.00000025",
+    "completion": "0.0000015"
+   },
+   "expiration_date": null
+  },
+  {
+   "id": "google/gemini-3.8-flash",
+   "canonical_slug": "google/gemini-3.8-flash-20260902",
+   "name": "Google: Gemini 3.8 Flash",
+   "pricing": {
+    "prompt": "0.000000825",
+    "completion": "0.000004125"
+   },
+   "expiration_date": null
+  },
+  {
+   "id": "openai/gpt-5.4-mini",
+   "canonical_slug": "openai/gpt-5.4-mini-20260317",
+   "name": "OpenAI: GPT-5.4 Mini",
+   "pricing": {
+    "prompt": "0.00000075",
+    "completion": "0.0000045"
+   },
+   "expiration_date": null
+  },
+  {
+   "id": "openai/gpt-6-luna",
+   "canonical_slug": "openai/gpt-6-luna-20260922",
+   "name": "OpenAI: GPT-6 Luna",
+   "pricing": {
+    "prompt": "0.0000001",
+    "completion": "0.0000005"
+   },
+   "expiration_date": null
+  },
+  {
+   "id": "openai/gpt-6.1-sol",
+   "canonical_slug": "openai/gpt-6.1-sol-20260929",
+   "name": "OpenAI: GPT-6.1 Sol",
+   "pricing": {
+    "prompt": "0.000002",
+    "completion": "0.00001"
+   },
+   "expiration_date": null
+  },
+  {
+   "id": "deepseek/deepseek-v4.1-flash",
+   "canonical_slug": "deepseek/deepseek-v4.1-flash-20260910",
+   "name": "DeepSeek: DeepSeek V4.1 Flash",
+   "pricing": {
+    "prompt": "0.00000005",
+    "completion": "0.00000024"
+   },
+   "expiration_date": null
+  },
+  {
+   "id": "deepseek/deepseek-v4.1-flash-1017",
+   "canonical_slug": "deepseek/deepseek-v4.1-flash-20261017",
+   "name": "DeepSeek: DeepSeek V4.1 Flash 1017",
+   "pricing": {
+    "prompt": "0.00000004",
+    "completion": "0.0000003"
+   },
+   "expiration_date": null
+  },
+  {
+   "id": "deepseek/deepseek-chat",
+   "canonical_slug": "deepseek/deepseek-chat-v3",
+   "name": "DeepSeek: DeepSeek V3",
+   "pricing": {
+    "prompt": "0.0000002574",
+    "completion": "0.0000010287"
+   },
+   "expiration_date": null
+  },
+  {
+   "id": "z-ai/glm-5.3-flash",
+   "canonical_slug": "z-ai/glm-5.3-flash-20260826",
+   "name": "Z.ai: GLM 5.3 Flash",
+   "pricing": {
+    "prompt": "0.000000075",
+    "completion": "0.00000025"
+   },
+   "expiration_date": null
+  },
+  {
+   "id": "tencent/hy4-flash",
+   "canonical_slug": "tencent/hy4-flash-20261116",
+   "name": "Tencent: Hy4 flash",
+   "pricing": {
+    "prompt": "0.000000035",
+    "completion": "0.0000001405"
+   },
+   "expiration_date": null
+  },
+  {
+   "id": "qwen/qwen3.8-max-0902",
+   "canonical_slug": "qwen/qwen3.8-max-20260902",
+   "name": "Qwen: Qwen3.8 Max (0902)",
+   "pricing": {
+    "prompt": "0.000002",
+    "completion": "0.000006"
+   },
+   "expiration_date": null
+  },
+  {
+   "id": "moonshotai/kimi-k2.7-code",
+   "canonical_slug": "moonshotai/kimi-k2.7-code-20260612",
+   "name": "MoonshotAI: Kimi K2.7 Code",
+   "pricing": {
+    "prompt": "0.00000063",
+    "completion": "0.0000035"
+   },
+   "expiration_date": null
+  },
+  {
+   "id": "minimax/minimax-m3.1-flash",
+   "canonical_slug": "minimax/minimax-m3.1-flash-20261019",
+   "name": "MiniMax: MiniMax M3.1 Flash",
+   "pricing": {
+    "prompt": "0.00000015",
+    "completion": "0.0000006"
+   },
+   "expiration_date": null
+  },
+  {
+   "id": "google/lyria-3-pro-preview",
+   "canonical_slug": "google/lyria-3-pro-preview-20260330",
+   "name": "Google: Lyria 3 Pro Preview",
+   "pricing": {
+    "prompt": "0",
+    "completion": "0"
+   },
+   "expiration_date": null
+  },
+  {
+   "id": "google/gemini-3-pro-image",
+   "canonical_slug": "google/gemini-3-pro-image-20260528",
+   "name": "Google: Nano Banana Pro (Gemini 3 Pro Image)",
+   "pricing": {
+    "prompt": "0.000002",
+    "completion": "0.000012"
+   },
+   "expiration_date": null
+  },
+  {
+   "id": "openrouter/auto",
+   "canonical_slug": "openrouter/auto",
+   "name": "Auto Router",
+   "pricing": {
+    "prompt": "-1",
+    "completion": "-1"
+   },
+   "expiration_date": null
+  },
+  {
+   "id": "inclusionai/lingsante-3.1-air-vl",
+   "canonical_slug": "inclusionai/lingsante-3.1-air-vl-20261126",
+   "name": "inclusionAI: LingSante 3.1 Air VL",
+   "pricing": {
+    "prompt": "0.00000012",
+    "completion": "0.00000036"
+   },
+   "expiration_date": "2027-01-10"
+  },
+  {
+   "id": "fireworks/ember-1",
+   "canonical_slug": "fireworks/ember-1-20260923",
+   "name": "Fireworks: Ember-1",
+   "pricing": {
+    "prompt": "0.000003",
+    "completion": "0.000015"
+   },
+   "expiration_date": "2027-01-19"
+  },
+  {
+   "id": "google/gemini-3.7-flash",
+   "canonical_slug": "google/gemini-3.7-flash-20260813",
+   "name": "Google: Gemini 3.7 Flash",
+   "pricing": {
+    "prompt": "0.00000075",
+    "completion": "0.00000375"
+   },
+   "expiration_date": "2027-01-28"
+  },
+  {
+   "id": "google/gemini-3.7-flash:batch",
+   "canonical_slug": "google/gemini-3.7-flash-20260813",
+   "name": "Google: Gemini 3.7 Flash (batch)",
+   "pricing": {
+    "prompt": "0.000000375",
+    "completion": "0.000001875"
+   },
+   "expiration_date": "2027-01-28"
+  },
+  {
+   "id": "qwen/qwen3.8-2.4t-a95b",
+   "canonical_slug": "qwen/qwen3.8-2.4t-a95b-20260812",
+   "name": "Qwen: Qwen3.8 2.4T A95B",
+   "pricing": {
+    "prompt": "0.000002",
+    "completion": "0.000006"
+   },
+   "expiration_date": "2027-01-19"
+  },
+  {
+   "id": "google/gemini-3.6-flash",
+   "canonical_slug": "google/gemini-3.6-flash-20260721",
+   "name": "Google: Gemini 3.6 Flash",
+   "pricing": {
+    "prompt": "0.00000075",
+    "completion": "0.00000375"
+   },
+   "expiration_date": "2027-01-28"
+  },
+  {
+   "id": "google/gemini-3.6-flash:batch",
+   "canonical_slug": "google/gemini-3.6-flash-20260721",
+   "name": "Google: Gemini 3.6 Flash (batch)",
+   "pricing": {
+    "prompt": "0.000000375",
+    "completion": "0.000001875"
+   },
+   "expiration_date": "2027-01-28"
+  },
+  {
+   "id": "google/gemini-3.1-flash-lite-preview",
+   "canonical_slug": "google/gemini-3.1-flash-lite-preview-20260303",
+   "name": "Google: Gemini 3.1 Flash Lite Preview",
+   "pricing": {
+    "prompt": "0.00000025",
+    "completion": "0.0000015"
+   },
+   "expiration_date": "2026-12-28"
+  },
+  {
+   "id": "prime-intellect/intellect-4:free",
+   "canonical_slug": "prime-intellect/intellect-4-20261218",
+   "name": "Prime Intellect: INTELLECT-4 (free)",
+   "pricing": {
+    "prompt": "0",
+    "completion": "0"
+   },
+   "expiration_date": null
+  },
+  {
+   "id": "~recursive/flint-latest:free",
+   "canonical_slug": "~recursive/flint-latest",
+   "name": "Recursive: Flint Latest (free)",
+   "pricing": {
+    "prompt": "0",
+    "completion": "0"
+   },
+   "expiration_date": null
+  },
+  {
+   "id": "moonshotai/kimi-k3.2-flash",
+   "canonical_slug": "moonshotai/kimi-k3.2-flash-20261221",
+   "name": "MoonshotAI: Kimi K3.2 Flash",
+   "pricing": {
+    "prompt": "0.0000003",
+    "completion": "0.0000012"
+   },
+   "expiration_date": null
+  },
+  {
+   "id": "tencent/hy4.1-flash",
+   "canonical_slug": "tencent/hy4.1-flash-20261224",
+   "name": "Tencent: Hy4.1 flash",
+   "pricing": {
+    "prompt": "0.000000035",
+    "completion": "0.0000001405"
+   },
+   "expiration_date": null
+  },
+  {
+   "id": "openai/gpt-6.2-cyber",
+   "canonical_slug": "openai/gpt-6.2-cyber-20261221",
+   "name": "OpenAI: GPT-6.2 Cyber",
+   "pricing": {
+    "prompt": "0.00004",
+    "completion": "0.0002"
+   },
+   "expiration_date": null
+  },
+  {
+   "id": "anthropic/claude-opus-5.6",
+   "canonical_slug": "anthropic/claude-opus-5.6-20261221",
+   "name": "Anthropic: Claude Opus 5.6",
+   "pricing": {
+    "prompt": "0.000004",
+    "completion": "0.00002"
+   },
+   "expiration_date": null
+  },
+  {
+   "id": "anthropic/claude-sonnet-5.6",
+   "canonical_slug": "anthropic/claude-sonnet-5.6-20261221",
+   "name": "Anthropic: Claude Sonnet 5.6",
+   "pricing": {
+    "prompt": "0.000002",
+    "completion": "0.00001"
+   },
+   "expiration_date": null
+  },
+  {
+   "id": "subquadratic/subq-savant-1.5",
+   "canonical_slug": "subquadratic/subq-savant-1.5-20261221",
+   "name": "Subquadratic: SubQ Savant 1.5",
+   "pricing": {
+    "prompt": "0.00000005",
+    "completion": "0.00000025"
+   },
+   "expiration_date": null
+  },
+  {
+   "id": "prime-intellect/intellect-4",
+   "canonical_slug": "prime-intellect/intellect-4-20261218",
+   "name": "Prime Intellect: INTELLECT-4",
+   "pricing": {
+    "prompt": "0.0000001",
+    "completion": "0.0000004"
+   },
+   "expiration_date": null
+  },
+  {
+   "id": "meta/muse-glimmer-1.5",
+   "canonical_slug": "meta/muse-glimmer-1.5-20261218",
+   "name": "Meta: Muse Glimmer 1.5",
+   "pricing": {
+    "prompt": "0.0000003",
+    "completion": "0.0000012"
+   },
+   "expiration_date": null
+  },
+  {
+   "id": "~google/gemini-helium-latest",
+   "canonical_slug": "~google/gemini-helium-latest",
+   "name": "Google: Gemini Helium Latest",
+   "pricing": {
+    "prompt": "0.0000015",
+    "completion": "0.0000075"
+   },
+   "expiration_date": null
+  },
+  {
+   "id": "google/gemini-helium",
+   "canonical_slug": "google/gemini-helium-20261218",
+   "name": "Google: Gemini Helium",
+   "pricing": {
+    "prompt": "0.0000015",
+    "completion": "0.0000075"
+   },
+   "expiration_date": null
+  },
+  {
+   "id": "google/veo-3.1",
+   "canonical_slug": "google/veo-3.1-20260320",
+   "name": "Google: Veo 3.1",
+   "pricing": {
+    "prompt": "0",
+    "completion": "0"
+   },
+   "expiration_date": null
+  },
+  {
+   "id": "elevenlabs/scribe-v2",
+   "canonical_slug": "elevenlabs/scribe-v2-20260929",
+   "name": "ElevenLabs: Scribe v2",
+   "pricing": {
+    "prompt": "0.0000611111111111",
+    "completion": "0"
+   },
+   "expiration_date": null
+  },
+  {
+   "id": "black-forest-labs/flux-3-image",
+   "canonical_slug": "black-forest-labs/flux-3-image-20261001",
+   "name": "Black Forest Labs: FLUX 3 Image",
+   "pricing": {
+    "prompt": "0",
+    "completion": "0"
+   },
+   "expiration_date": null
+  }
+ ]
+}

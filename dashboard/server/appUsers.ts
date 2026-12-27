@@ -4,8 +4,9 @@
 // under the app's Users tab. Xooteq only ever reads: every query runs inside a
 // READ ONLY transaction with a statement timeout. The connection string is
 // sealed at rest like the AI keys (crypto.ts), and never sent back to the page.
-import pg from "pg";
+import type pg from "pg";
 import { db, json, now } from "./db.ts";
+import * as pgRead from "./pgRead.ts";
 import { open, seal } from "./crypto.ts";
 
 export class UsersError extends Error {
@@ -57,100 +58,14 @@ interface Row { app_id: string; url_enc: string; url_hint: string; kind: Kind; m
 
 // ---- the connection --------------------------------------------------------------------
 
-/**
- * pg's own reading of sslmode treats "require" as verify-full, which refuses
- * Supabase's pooler certificate; libpq means "encrypt, don't verify". So the
- * mode is read here and handed to pg as an explicit ssl option: verify-ca and
- * verify-full verify, disable is plain, anything else encrypts, and a local or
- * private host with no mode says nothing is plain (a database on the same box).
- */
-export function connectionOptions(url: string): pg.PoolConfig {
-  let u: URL;
-  try { u = new URL(url.trim()); } catch { throw new UsersError("That isn't a connection string. It starts with postgresql://"); }
-  if (u.protocol !== "postgres:" && u.protocol !== "postgresql:") throw new UsersError("Only Postgres databases can be connected (postgresql://…).");
-  if (!u.hostname) throw new UsersError("The connection string has no host.");
-  const mode = u.searchParams.get("sslmode");
-  u.searchParams.delete("sslmode");
-  const host = u.hostname.replace(/^\[|\]$/g, "");
-  const local = host === "localhost" || host === "::1" || !host.includes(".") ||
-    /^(127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(host);
-  const ssl = mode === "disable" ? false
-    : mode === "verify-full" || mode === "verify-ca" ? { rejectUnauthorized: true }
-    : !mode && local ? false
-    : { rejectUnauthorized: false };
-  return { connectionString: u.toString(), ssl, connectionTimeoutMillis: 10_000, application_name: "xooteq-mail", max: 3, idleTimeoutMillis: 30_000, allowExitOnIdle: true };
-}
-
-/** user@host:port/database — which database, without the password. */
-export function hintOf(url: string): string {
-  try {
-    const u = new URL(url.trim());
-    return `${decodeURIComponent(u.username || "?")}@${u.hostname}${u.port ? `:${u.port}` : ""}${u.pathname && u.pathname !== "/" ? u.pathname : ""}`;
-  } catch { return "?"; }
-}
-
-/** The database's refusal, said so someone can act on it. */
-function friendly(e: unknown, phase: "connect" | "read"): UsersError {
-  const err = e as { code?: string; message?: string };
-  const code = err.code ?? "";
-  const msg = err.message ?? String(e);
-  const status = phase === "connect" ? 400 : 502;
-  if (code === "28P01" || code === "28000") return new UsersError("The database refused the username or password.", status);
-  if (code === "3D000") return new UsersError("That database doesn't exist on the server.", status);
-  if (code === "42501") return new UsersError(`This database user isn't allowed to read that (${msg}).`, status);
-  if (code === "42P01" || code === "42703") return new UsersError(`The database no longer has what was mapped (${msg}). Map the table again.`, status);
-  if (code === "57014") return new UsersError("The database took too long to answer.", 504);
-  if (code === "ENOTFOUND" || code === "EAI_AGAIN") return new UsersError("That host name doesn't resolve. Check the host in the connection string.", status);
-  if (code === "ECONNREFUSED") return new UsersError("Nothing is listening at that host and port.", status);
-  if (code === "ETIMEDOUT" || /timeout/i.test(msg)) return new UsersError("The database didn't answer in time. Is the host reachable from this server?", status);
-  if (/does not support SSL/i.test(msg)) return new UsersError("The server doesn't speak SSL. Add ?sslmode=disable to the connection string.", status);
-  if (/certificate/i.test(msg)) return new UsersError(`The server's certificate didn't verify (${msg}). Use sslmode=require to encrypt without verifying.`, status);
-  if (e instanceof UsersError) return e;
-  return new UsersError(`The database said: ${msg}`, status);
-}
-
-const pools = new Map<string, { pool: pg.Pool; version: number }>();
-
-function poolFor(appId: string, url: string, version: number): pg.Pool {
-  const had = pools.get(appId);
-  if (had && had.version === version) return had.pool;
-  if (had) void had.pool.end().catch(() => {});
-  const pool = new pg.Pool(connectionOptions(url));
-  pool.on("error", () => { /* an idle connection dropped; the next read opens another */ });
-  pools.set(appId, { pool, version });
-  return pool;
-}
-
-function dropPool(appId: string): void {
-  const had = pools.get(appId);
-  if (had) void had.pool.end().catch(() => {});
-  pools.delete(appId);
-}
-
-/** fn inside a READ ONLY transaction with a 15-second statement limit. */
-async function readOnly<T>(pool: pg.Pool, fn: (c: pg.PoolClient) => Promise<T>): Promise<T> {
-  let c: pg.PoolClient;
-  try { c = await pool.connect(); } catch (e) { throw friendly(e, "connect"); }
-  try {
-    await c.query("BEGIN READ ONLY");
-    await c.query("SET LOCAL statement_timeout = 15000");
-    const out = await fn(c);
-    await c.query("COMMIT");
-    return out;
-  } catch (e) {
-    await c.query("ROLLBACK").catch(() => {});
-    throw friendly(e, "read");
-  } finally {
-    c.release();
-  }
-}
-
-/** A throwaway pool for a connection string that isn't saved yet. */
-async function withUrl<T>(url: string, fn: (pool: pg.Pool) => Promise<T>): Promise<T> {
-  const pool = new pg.Pool({ ...connectionOptions(url), max: 1 });
-  pool.on("error", () => {});
-  try { return await fn(pool); } finally { await pool.end().catch(() => {}); }
-}
+// The reading itself is pgRead.ts's (App insights reads the same way); here it
+// is bound to this tab's own error.
+export const connectionOptions = (url: string): pg.PoolConfig => pgRead.connectionOptions(url, UsersError);
+export const hintOf = pgRead.hintOf;
+const poolFor = (appId: string, url: string, version: number): pg.Pool => pgRead.poolFor(appId, url, version, UsersError);
+const dropPool = pgRead.dropPool;
+const readOnly = <T>(pool: pg.Pool, fn: (c: pg.PoolClient) => Promise<T>): Promise<T> => pgRead.readOnly(pool, fn, UsersError);
+const withUrl = <T>(url: string, fn: (pool: pg.Pool) => Promise<T>): Promise<T> => pgRead.withUrl(url, fn, UsersError);
 
 // ---- what is in the database ------------------------------------------------------------
 

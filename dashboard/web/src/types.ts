@@ -13,7 +13,8 @@ export type Company = {
 };
 
 export type Me = {
-  owner: { id: number; email: string; name: string };
+  /** role "team" sees App insights only; canPeople opens the People pages to them. */
+  owner: { id: number; email: string; name: string; role: "owner" | "team"; canPeople: boolean };
   companies: Company[];
   mailDomain: string;
   hosts: { mx: string; smtp: string; imap: string; spfInclude: string };

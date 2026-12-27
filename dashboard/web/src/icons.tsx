@@ -61,3 +61,13 @@ export const User = icon(<><circle cx="10" cy="7" r="3.2" /><path d="M3.5 17a6.5
 export const Building = icon(<><rect x="4" y="2.5" width="12" height="15" rx="1.2" /><path d="M7.5 6h1.5M11 6h1.5M7.5 9h1.5M11 9h1.5M7.5 12h1.5M11 12h1.5M8.5 17.5v-2.5h3v2.5" /></>);
 export const Rules = icon(<><path d="M3 5h8M3 10h5M3 15h8" /><circle cx="14.5" cy="5" r="2" /><circle cx="11.5" cy="10" r="2" /><circle cx="14.5" cy="15" r="2" /></>);
 export const Reply2 = Reply;
+export const Chart = icon(<path d="M3.5 16.5h13M6 13.5V9.5M10 13.5v-9M14 13.5V7" />);
+export const Users = icon(<><circle cx="7.5" cy="7" r="2.8" /><path d="M2.5 16.5a5 5 0 0 1 10 0" /><path d="M13 4.6a2.8 2.8 0 0 1 0 4.8M14.6 12a5 5 0 0 1 2.9 4.5" /></>);
+export const Flow = icon(<><rect x="2.5" y="7.5" width="4.5" height="5" rx="1.2" /><rect x="13" y="3" width="4.5" height="5" rx="1.2" /><rect x="13" y="12" width="4.5" height="5" rx="1.2" /><path d="M7 10h2.5a1.5 1.5 0 0 0 1.5-1.5V7A1.5 1.5 0 0 1 12.5 5.5h.5M9.5 10A1.5 1.5 0 0 1 11 11.5V13a1.5 1.5 0 0 0 1.5 1.5h.5" /></>);
+export const Chip = icon(<><rect x="5.5" y="5.5" width="9" height="9" rx="1.6" /><path d="M8 2.5v3M12 2.5v3M8 14.5v3M12 14.5v3M2.5 8h3M2.5 12h3M14.5 8h3M14.5 12h3" /></>);
+export const Coin = icon(<><circle cx="10" cy="10" r="7" /><path d="M12.2 7.6c-.4-.7-1.2-1.1-2.2-1.1-1.3 0-2.3.7-2.3 1.7 0 2.3 4.7 1.2 4.7 3.6 0 1-1 1.7-2.4 1.7-1.1 0-2-.5-2.4-1.2M10 5v1.5M10 13.5V15" /></>);
+export const Clock = icon(<><circle cx="10" cy="10" r="7" /><path d="M10 6v4.2l2.8 1.8" /></>);
+export const Database = icon(<><ellipse cx="10" cy="5" rx="6" ry="2.5" /><path d="M4 5v10c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5V5M4 10c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5" /></>);
+export const Info = icon(<><circle cx="10" cy="10" r="7" /><path d="M10 9.2v4.3" /><circle cx="10" cy="6.6" r=".6" fill="currentColor" /></>);
+export const Lock = icon(<><rect x="4.5" y="9" width="11" height="8" rx="1.6" /><path d="M7 9V6.5a3 3 0 0 1 6 0V9" /></>);
+export const ArrowRight = icon(<path d="M4 10h12M11.5 5.5 16 10l-4.5 4.5" />);

@@ -1,7 +1,9 @@
-// Sign in, sign out, who am I, change my password.
+// Sign in, sign out, who am I, change my password. These are for anyone with
+// a login, owner or team; a team member's "who am I" names no company, and a
+// phone is told about new mail only for an owner.
 import type { FastifyInstance } from "fastify";
 import { assertReady, config, hosts } from "../config.ts";
-import { cookieOf, devices, login, loginAllowed, logout, requireOwner, revokeDevice, setCookie, setPassword, signInDevice, verifyOwnerPassword, bearerOf } from "../auth.ts";
+import { cookieOf, devices, login, loginAllowed, logout, requireMember, requireOwner, revokeDevice, setCookie, setPassword, signInDevice, verifyOwnerPassword, bearerOf } from "../auth.ts";
 import { listCompanies } from "../companies.ts";
 import { forgetPush, listPush, registerPush } from "../push.ts";
 
@@ -33,16 +35,18 @@ export async function authRoutes(app: FastifyInstance) {
     return { token: res.token, owner: res.owner };
   });
 
-  app.get("/api/auth/devices", { preHandler: requireOwner }, async (req) =>
+  app.get("/api/auth/devices", { preHandler: requireMember }, async (req) =>
     devices(req.owner!.id, cookieOf(req) ?? bearerOf(req)));
 
-  app.delete("/api/auth/devices/:id", { preHandler: requireOwner }, async (req, reply) => {
+  app.delete("/api/auth/devices/:id", { preHandler: requireMember }, async (req, reply) => {
     const id = String((req.params as { id: string }).id);
     if (!revokeDevice(req.owner!.id, id)) return reply.code(404).send({ error: "No such device." });
     return { ok: true };
   });
 
   // Where to reach a phone with a notification when mail arrives (push.ts).
+  // Every registered phone hears about every company's mail, so only an owner's
+  // phone is registered; listing and forgetting are anyone's.
   app.post("/api/push/register", { preHandler: requireOwner }, async (req, reply) => {
     const body = (req.body ?? {}) as { token: unknown; platform?: unknown; label?: unknown };
     try {
@@ -52,23 +56,24 @@ export async function authRoutes(app: FastifyInstance) {
     }
   });
 
-  app.get("/api/push/devices", { preHandler: requireOwner }, async (req) => listPush(req.owner!.id));
+  app.get("/api/push/devices", { preHandler: requireMember }, async (req) => listPush(req.owner!.id));
 
-  app.delete("/api/push/register", { preHandler: requireOwner }, async (req) => {
+  app.delete("/api/push/register", { preHandler: requireMember }, async (req) => {
     forgetPush(req.owner!.id, (req.query as { token?: string }).token);
     return { ok: true };
   });
 
-  app.get("/api/me", { preHandler: requireOwner }, async (req) => ({
+  app.get("/api/me", { preHandler: requireMember }, async (req) => ({
     owner: req.owner,
-    companies: listCompanies().map((c) => ({ id: c.id, name: c.name, domain: c.domain, email: c.email, color: c.color, signature: c.signature,
+    // A team member has App insights only: no company, and nothing to set up.
+    companies: req.owner!.role !== "owner" ? [] : listCompanies().map((c) => ({ id: c.id, name: c.name, domain: c.domain, email: c.email, color: c.color, signature: c.signature,
       addresses: c.addresses.map((a) => ({ id: a.id, email: a.email, local: a.local, label: a.label, isPrimary: a.isPrimary, aiMode: a.aiMode, displayName: a.displayName })) })),
     mailDomain: config.mailDomain,
     hosts,
-    setupMissing: assertReady(),
+    setupMissing: req.owner!.role !== "owner" ? [] : assertReady(),
   }));
 
-  app.post("/api/me/password", { preHandler: requireOwner }, async (req, reply) => {
+  app.post("/api/me/password", { preHandler: requireMember }, async (req, reply) => {
     const { current, next } = (req.body ?? {}) as { current?: string; next?: string };
     if (!verifyOwnerPassword(req.owner!.id, String(current ?? ""))) return reply.code(400).send({ error: "The current password is not right." });
     try {

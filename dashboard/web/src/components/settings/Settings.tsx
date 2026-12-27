@@ -127,7 +127,7 @@ function ActivityLog() {
   );
 }
 
-function Account() {
+export function Account() {
   const { me, toast, refreshMe } = useApp();
   const [current, setCurrent] = useState("");
   const [next, setNext] = useState("");

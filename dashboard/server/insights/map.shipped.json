@@ -1,0 +1,4122 @@
+{
+  "v": 1,
+  "app": "x0",
+  "name": "X0 Bot",
+  "version": "0.1.0",
+  "atMs": 0,
+  "usdInr": 88,
+  "areas": [
+    {
+      "id": "keyboard",
+      "name": "Keyboard",
+      "what": "Keylessbord: speech and typing turned into finished text in the person's own voice.",
+      "pipelines": [
+        {
+          "id": "keyboard.dictation",
+          "name": "Dictation",
+          "what": "A recording goes in and finished text in the person's voice comes out.",
+          "steps": [
+            {
+              "id": "hear",
+              "name": "Hear the words",
+              "what": "The recording becomes the words that were said.",
+              "kind": "speech_in",
+              "slots": [
+                "stt:file"
+              ],
+              "purposes": [
+                "stt"
+              ]
+            },
+            {
+              "id": "write",
+              "name": "Write it up",
+              "what": "The words are cleaned up and written in the person's own voice.",
+              "kind": "text",
+              "slots": [
+                "writer"
+              ],
+              "purposes": [
+                "keybot"
+              ]
+            },
+            {
+              "id": "edit",
+              "name": "Or change a selection",
+              "what": "With text selected, what was said is about that text: it is rewritten to follow the words, in place of a write-up.",
+              "kind": "text",
+              "slots": [
+                "writer"
+              ],
+              "purposes": [
+                "keybot"
+              ],
+              "optional": true,
+              "when": "Text was selected"
+            }
+          ]
+        },
+        {
+          "id": "keyboard.live",
+          "name": "Live dictation",
+          "what": "Words appear while the person is still speaking, then are written up.",
+          "steps": [
+            {
+              "id": "hear",
+              "name": "Hear it live",
+              "what": "Sound arrives as it is spoken and the words come back at once.",
+              "kind": "speech_in",
+              "slots": [
+                "stt:live"
+              ],
+              "purposes": []
+            },
+            {
+              "id": "write",
+              "name": "Write it up",
+              "what": "When they stop, the words are cleaned up and written in their own voice.",
+              "kind": "text",
+              "slots": [
+                "writer"
+              ],
+              "purposes": [
+                "keybot"
+              ]
+            },
+            {
+              "id": "edit",
+              "name": "Or change a selection",
+              "what": "With text selected, what was said is about that text: it is rewritten to follow the words, in place of a write-up.",
+              "kind": "text",
+              "slots": [
+                "writer"
+              ],
+              "purposes": [
+                "keybot"
+              ],
+              "optional": true,
+              "when": "Text was selected"
+            }
+          ]
+        },
+        {
+          "id": "keyboard.refine",
+          "name": "Refine typed text",
+          "what": "Typed text goes in and comes back finished, in the tone asked for.",
+          "steps": [
+            {
+              "id": "take",
+              "name": "Take the text",
+              "what": "The keyboard sends what was typed, the tone chosen and what is already in the box.",
+              "kind": "rules",
+              "slots": [],
+              "purposes": []
+            },
+            {
+              "id": "write",
+              "name": "Polish the text",
+              "what": "The typed text is tidied and put in the tone they chose.",
+              "kind": "text",
+              "slots": [
+                "writer"
+              ],
+              "purposes": [
+                "keybot"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "keyboard.draft",
+          "name": "Draft a reply",
+          "what": "The message on the screen and what they mean to say become a reply.",
+          "steps": [
+            {
+              "id": "read",
+              "name": "Read the screen",
+              "what": "The app sends the message being answered and who it is from.",
+              "kind": "rules",
+              "slots": [],
+              "purposes": []
+            },
+            {
+              "id": "write",
+              "name": "Write the reply",
+              "what": "A reply is written in the person's own voice.",
+              "kind": "text",
+              "slots": [
+                "writer"
+              ],
+              "purposes": [
+                "keybot"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "keyboard.edit",
+          "name": "Edit a selection",
+          "what": "Selected text and an instruction go in, and the rewritten text comes out.",
+          "steps": [
+            {
+              "id": "take",
+              "name": "Take the selection",
+              "what": "The app sends the selected text and what to do with it.",
+              "kind": "rules",
+              "slots": [],
+              "purposes": []
+            },
+            {
+              "id": "rewrite",
+              "name": "Rewrite it",
+              "what": "The selection is rewritten as asked, and nothing else is touched.",
+              "kind": "text",
+              "slots": [
+                "writer"
+              ],
+              "purposes": [
+                "keybot"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "keyboard.answer",
+          "name": "Answer about the screen",
+          "what": "A question about what is on the screen gets a short answer.",
+          "steps": [
+            {
+              "id": "read",
+              "name": "Read the screen",
+              "what": "The app sends the text on the screen with the question.",
+              "kind": "rules",
+              "slots": [],
+              "purposes": []
+            },
+            {
+              "id": "answer",
+              "name": "Answer it",
+              "what": "A short answer is written from what the screen shows.",
+              "kind": "text",
+              "slots": [
+                "writer"
+              ],
+              "purposes": [
+                "keybot"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "keyboard.style",
+          "name": "Learning their style",
+          "what": "How the person writes is learned from training and from everyday use.",
+          "steps": [
+            {
+              "id": "variants",
+              "name": "Offer three versions",
+              "what": "One message is rewritten three ways for them to choose from.",
+              "kind": "text",
+              "slots": [
+                "writer"
+              ],
+              "purposes": [
+                "keybot"
+              ],
+              "optional": true,
+              "when": "In training"
+            },
+            {
+              "id": "converse",
+              "name": "Talk it through",
+              "what": "A short spoken conversation draws out how they talk.",
+              "kind": "text",
+              "slots": [
+                "writer"
+              ],
+              "purposes": [
+                "keybot"
+              ],
+              "optional": true,
+              "when": "In training"
+            },
+            {
+              "id": "sample",
+              "name": "Read a sample",
+              "what": "A pasted sample of their writing becomes a tone and its settings.",
+              "kind": "text",
+              "slots": [
+                "writer"
+              ],
+              "purposes": [
+                "keybot"
+              ],
+              "optional": true,
+              "when": "They paste their own writing"
+            },
+            {
+              "id": "portrait",
+              "name": "Update the portrait",
+              "what": "Their choices and recent writing are folded into a short portrait of their style.",
+              "kind": "text",
+              "slots": [
+                "portrait"
+              ],
+              "purposes": [
+                "keybot"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "keyboard.speak",
+          "name": "Read aloud",
+          "what": "Text goes in and a voice reading it comes out.",
+          "steps": [
+            {
+              "id": "voice",
+              "name": "Pick the voice",
+              "what": "The voice and speed come from the person's own settings.",
+              "kind": "rules",
+              "slots": [],
+              "purposes": []
+            },
+            {
+              "id": "speak",
+              "name": "Read it aloud",
+              "what": "The text is read in that voice.",
+              "kind": "speech_out",
+              "slots": [
+                "tts:read"
+              ],
+              "purposes": [
+                "tts"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ask",
+      "name": "Ask",
+      "what": "The helper on the screen: it sees what the person sees, answers, points and acts.",
+      "pipelines": [
+        {
+          "id": "ask.agent",
+          "name": "The on-screen agent",
+          "what": "An ask and the screen go in; a spoken answer, a pointer or one action comes out.",
+          "steps": [
+            {
+              "id": "hear",
+              "name": "Hear the ask",
+              "what": "A spoken ask becomes words.",
+              "kind": "speech_in",
+              "slots": [
+                "stt:file"
+              ],
+              "purposes": [
+                "stt"
+              ],
+              "optional": true,
+              "when": "They spoke"
+            },
+            {
+              "id": "plan",
+              "name": "Plan the step",
+              "what": "The ask, what is on the screen and what came before become what to say and the next action.",
+              "kind": "text",
+              "slots": [
+                "ask:text"
+              ],
+              "purposes": [
+                "ask"
+              ]
+            },
+            {
+              "id": "look",
+              "name": "Look at the screen",
+              "what": "With a picture of the window, a model that can see plans the step: an answer, a pointer or a click.",
+              "kind": "vision",
+              "slots": [
+                "ask:picture",
+                "ask:deep"
+              ],
+              "purposes": [
+                "ask"
+              ],
+              "optional": true,
+              "when": "A picture is sent"
+            },
+            {
+              "id": "watch",
+              "name": "Watch a clip",
+              "what": "With a short recording of the window, a model that can watch it answers the question aloud.",
+              "kind": "vision",
+              "slots": [
+                "ask:clip"
+              ],
+              "purposes": [
+                "ask"
+              ],
+              "optional": true,
+              "when": "A clip is sent"
+            },
+            {
+              "id": "teach",
+              "name": "Draw or teach",
+              "what": "A sketch, a lesson on the whiteboard or a change to how Ask looks is worked out.",
+              "kind": "text",
+              "slots": [
+                "ask:text"
+              ],
+              "purposes": [
+                "ask"
+              ],
+              "optional": true,
+              "when": "They ask for a drawing or a lesson"
+            },
+            {
+              "id": "write",
+              "name": "Write for them",
+              "what": "When the action is to write or rewrite, the writer makes the text.",
+              "kind": "text",
+              "slots": [
+                "writer"
+              ],
+              "purposes": [
+                "keybot"
+              ],
+              "optional": true,
+              "when": "The action is writing"
+            }
+          ]
+        },
+        {
+          "id": "ask.decide",
+          "name": "What a key press means",
+          "what": "The words and where the person is become one decision: write, answer, act or hand to a bot.",
+          "steps": [
+            {
+              "id": "gates",
+              "name": "Quick checks",
+              "what": "No words, a password box or the same words again are settled at once.",
+              "kind": "rules",
+              "slots": [],
+              "purposes": []
+            },
+            {
+              "id": "decide",
+              "name": "Decide",
+              "what": "The words, the app in front and their bots become what to do and how sure it is.",
+              "kind": "text",
+              "slots": [
+                "tier:cheap"
+              ],
+              "purposes": [
+                "ask.decide"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ask.voice",
+          "name": "Ask's voice",
+          "what": "One sentence goes in and Ask says it, with feeling.",
+          "steps": [
+            {
+              "id": "shape",
+              "name": "Shape the sentence",
+              "what": "The sentence is trimmed and its feeling marked for the voice.",
+              "kind": "rules",
+              "slots": [],
+              "purposes": []
+            },
+            {
+              "id": "say",
+              "name": "Say it",
+              "what": "The sentence is spoken in Ask's own voice.",
+              "kind": "speech_out",
+              "slots": [
+                "tts:ask"
+              ],
+              "purposes": [
+                "tts"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "talk",
+      "name": "Talk and Xobe",
+      "what": "The front door: one place to say anything, where it is understood, routed and answered.",
+      "pipelines": [
+        {
+          "id": "talk.door",
+          "name": "The front door",
+          "what": "A message goes in; it is understood, sent down the right road and answered.",
+          "steps": [
+            {
+              "id": "route",
+              "name": "Pick a bot",
+              "what": "The message and the person's bots are read to choose one bot, none, or a new one to make.",
+              "kind": "text",
+              "slots": [
+                "tier:cheap",
+                "tier:tiny"
+              ],
+              "purposes": [
+                "bot.pick"
+              ]
+            },
+            {
+              "id": "understand",
+              "name": "Understand it",
+              "what": "What kind of ask it is, and a short follow-up made whole.",
+              "kind": "text",
+              "slots": [
+                "tier:tiny"
+              ],
+              "purposes": [
+                "front.decide",
+                "front.complete"
+              ],
+              "optional": true,
+              "when": "The rules are not sure"
+            },
+            {
+              "id": "look",
+              "name": "Look at pictures",
+              "what": "An attached picture becomes a description the answer can use.",
+              "kind": "vision",
+              "slots": [
+                "tier:vision"
+              ],
+              "purposes": [
+                "front.look"
+              ],
+              "optional": true,
+              "when": "A picture is attached"
+            },
+            {
+              "id": "answer",
+              "name": "Answer",
+              "what": "The message, with anything attached, becomes the answer or a short plan.",
+              "kind": "text",
+              "slots": [
+                "tier:tiny",
+                "tier:cheap",
+                "tier:code",
+                "tier:strong"
+              ],
+              "purposes": [
+                "front.reply",
+                "front.plan"
+              ]
+            },
+            {
+              "id": "draw",
+              "name": "Draw beside it",
+              "what": "A diagram of the answer is drawn to sit beside it.",
+              "kind": "text",
+              "slots": [
+                "tier:cheap"
+              ],
+              "purposes": [
+                "front.diagram",
+                "front.diagram.*"
+              ],
+              "optional": true,
+              "when": "A drawing explains it better"
+            },
+            {
+              "id": "research",
+              "name": "Research the web",
+              "what": "A question that needs today's facts is searched, read and answered with its sources.",
+              "kind": "text",
+              "slots": [
+                "tier:tiny",
+                "tier:cheap",
+                "tier:code",
+                "tier:strong"
+              ],
+              "purposes": [
+                "web_plan_search",
+                "web_research_answer",
+                "web_research_draft",
+                "web_research_gaps",
+                "web_research_final"
+              ],
+              "optional": true,
+              "when": "The answer has to be current"
+            },
+            {
+              "id": "hand",
+              "name": "Hand to a bot",
+              "what": "When a bot was picked, the message becomes that bot's own turn.",
+              "kind": "text",
+              "slots": [
+                "tier:tiny",
+                "tier:cheap",
+                "tier:code"
+              ],
+              "purposes": [
+                "bot.run"
+              ],
+              "optional": true,
+              "when": "A bot was picked"
+            }
+          ]
+        },
+        {
+          "id": "talk.voice",
+          "name": "Voice chat",
+          "what": "The person talks and Talk answers aloud, looking things up when it must.",
+          "steps": [
+            {
+              "id": "hear",
+              "name": "Hear them",
+              "what": "Their speech becomes words as they talk.",
+              "kind": "speech_in",
+              "slots": [
+                "stt:live"
+              ],
+              "purposes": []
+            },
+            {
+              "id": "decide",
+              "name": "Decide the road",
+              "what": "The words become a kind of turn: chat, a real answer, deep thought or a handover.",
+              "kind": "text",
+              "slots": [
+                "tier:cheap"
+              ],
+              "purposes": [
+                "ask.decide"
+              ]
+            },
+            {
+              "id": "look",
+              "name": "Look things up",
+              "what": "The web, the weather or exchange rates are read before answering.",
+              "kind": "text",
+              "slots": [
+                "tier:cheap"
+              ],
+              "purposes": [
+                "talk.look"
+              ],
+              "optional": true,
+              "when": "The answer needs fresh facts"
+            },
+            {
+              "id": "answer",
+              "name": "Answer",
+              "what": "What was said and what was found become a spoken answer with its mood.",
+              "kind": "text",
+              "slots": [
+                "tier:cheap",
+                "tier:code",
+                "tier:strong"
+              ],
+              "purposes": [
+                "talk.reply"
+              ]
+            },
+            {
+              "id": "speak",
+              "name": "Say it aloud",
+              "what": "The answer is read in the person's chosen voice.",
+              "kind": "speech_out",
+              "slots": [
+                "tts:read"
+              ],
+              "purposes": [
+                "tts"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "talk.live",
+          "name": "Live voice",
+          "what": "A hands-free conversation on the phone, sound in and sound out with no waiting.",
+          "steps": [
+            {
+              "id": "wake",
+              "name": "Hear its name",
+              "what": "A short clip is heard for the bot's name, which wakes the conversation.",
+              "kind": "speech_in",
+              "slots": [
+                "stt:file"
+              ],
+              "purposes": [
+                "stt"
+              ],
+              "optional": true,
+              "when": "The phone is listening for it"
+            },
+            {
+              "id": "talk",
+              "name": "Talk both ways",
+              "what": "The phone and the voice model speak directly, and small talk is answered at once.",
+              "kind": "realtime",
+              "slots": [
+                "realtime"
+              ],
+              "purposes": [
+                "talk.live"
+              ]
+            },
+            {
+              "id": "words",
+              "name": "Write down the words",
+              "what": "What each side said is written down beside the call.",
+              "kind": "speech_in",
+              "slots": [
+                "realtime:words"
+              ],
+              "purposes": []
+            },
+            {
+              "id": "ask",
+              "name": "Ask the front door",
+              "what": "A real request goes through the front door and its answer is spoken.",
+              "kind": "rules",
+              "slots": [],
+              "purposes": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bots",
+      "name": "Your bots",
+      "what": "The built-in bots and the ones people make: each answers in its own lane, with tools and a memory.",
+      "pipelines": [
+        {
+          "id": "bots.turn",
+          "name": "A bot's turn",
+          "what": "A message and what the bot remembers go in; the bot answers, using its tools when it needs them.",
+          "steps": [
+            {
+              "id": "scope",
+              "name": "Size it up",
+              "what": "Rules read the message and choose how strong a model it needs.",
+              "kind": "rules",
+              "slots": [],
+              "purposes": []
+            },
+            {
+              "id": "thread",
+              "name": "Read earlier talk",
+              "what": "A long earlier conversation is boiled down to what this message needs.",
+              "kind": "text",
+              "slots": [
+                "tier:tiny"
+              ],
+              "purposes": [
+                "bot.thread",
+                "front.complete"
+              ],
+              "optional": true,
+              "when": "A long thread came before"
+            },
+            {
+              "id": "run",
+              "name": "Answer with tools",
+              "what": "The bot answers, or calls a tool and reads what it returns, up to five times.",
+              "kind": "text",
+              "slots": [
+                "tier:tiny",
+                "tier:cheap",
+                "tier:code"
+              ],
+              "purposes": [
+                "bot.run"
+              ]
+            },
+            {
+              "id": "tools",
+              "name": "Use other pipelines",
+              "what": "A tool may search the web, make a page or a picture, or ask Xode about a project.",
+              "kind": "rules",
+              "slots": [],
+              "purposes": []
+            },
+            {
+              "id": "show",
+              "name": "Draw the answer",
+              "what": "The answer is turned into a small drawing to show under it.",
+              "kind": "text",
+              "slots": [
+                "tier:tiny"
+              ],
+              "purposes": [
+                "bot.show"
+              ],
+              "optional": true,
+              "when": "The answer is worth drawing"
+            },
+            {
+              "id": "remember",
+              "name": "Remember",
+              "what": "New facts about the owner are kept and the running summary is updated.",
+              "kind": "text",
+              "slots": [
+                "tier:tiny"
+              ],
+              "purposes": [
+                "bot.memory"
+              ],
+              "optional": true,
+              "when": "Something worth keeping was said"
+            }
+          ]
+        },
+        {
+          "id": "bots.make",
+          "name": "Making a bot",
+          "what": "One sentence about what is wanted becomes a working bot.",
+          "steps": [
+            {
+              "id": "draft",
+              "name": "Draft the bot",
+              "what": "The sentence becomes a name, a job, rules and what the bot keeps.",
+              "kind": "text",
+              "slots": [
+                "tier:cheap",
+                "tier:strong"
+              ],
+              "purposes": [
+                "bot.build",
+                "bot.blueprint"
+              ]
+            },
+            {
+              "id": "try",
+              "name": "Try it once",
+              "what": "The draft is given a test task to see that it works.",
+              "kind": "text",
+              "slots": [
+                "tier:tiny",
+                "tier:cheap",
+                "tier:code"
+              ],
+              "purposes": [
+                "bot.run"
+              ],
+              "optional": true,
+              "when": "Made from Talk"
+            },
+            {
+              "id": "brief",
+              "name": "Write its brief",
+              "what": "A short line on what the bot is for, and not for, is written for the front door.",
+              "kind": "text",
+              "slots": [
+                "tier:tiny"
+              ],
+              "purposes": [
+                "bot.brief"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "bots.routines",
+          "name": "Routines",
+          "what": "A bot does a set task on a schedule and pushes the answer.",
+          "steps": [
+            {
+              "id": "read",
+              "name": "Read the schedule",
+              "what": "Rules read when it should run and what it should do.",
+              "kind": "rules",
+              "slots": [],
+              "purposes": []
+            },
+            {
+              "id": "pick",
+              "name": "Pick the bot",
+              "what": "The task is matched to the bot that would do it.",
+              "kind": "text",
+              "slots": [
+                "tier:tiny",
+                "tier:cheap"
+              ],
+              "purposes": [
+                "bot.pick"
+              ],
+              "optional": true,
+              "when": "No bot was named"
+            },
+            {
+              "id": "run",
+              "name": "Run when due",
+              "what": "At the set time the bot takes a fresh turn on the task.",
+              "kind": "text",
+              "slots": [
+                "tier:tiny",
+                "tier:cheap",
+                "tier:code"
+              ],
+              "purposes": [
+                "bot.run"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "bots.errands",
+          "name": "Errands",
+          "what": "One ask with several parts is planned and done in the background.",
+          "steps": [
+            {
+              "id": "plan",
+              "name": "Plan the job",
+              "what": "The ask is judged to be a job or not, and split into ordered steps.",
+              "kind": "text",
+              "slots": [
+                "tier:cheap"
+              ],
+              "purposes": [
+                "errand.plan"
+              ]
+            },
+            {
+              "id": "run",
+              "name": "Do each step",
+              "what": "Each step is a bot's turn, run in the background.",
+              "kind": "text",
+              "slots": [
+                "tier:tiny",
+                "tier:cheap",
+                "tier:code"
+              ],
+              "purposes": [
+                "bot.run"
+              ]
+            },
+            {
+              "id": "tell",
+              "name": "Tell them once",
+              "what": "One message and one notification say what was done.",
+              "kind": "rules",
+              "slots": [],
+              "purposes": []
+            }
+          ]
+        },
+        {
+          "id": "bots.files",
+          "name": "Reading a file",
+          "what": "A file given to a bot becomes text it can search and quote.",
+          "steps": [
+            {
+              "id": "convert",
+              "name": "Read the document",
+              "what": "Documents and pictures are turned into text on our own machine.",
+              "kind": "rules",
+              "slots": [],
+              "purposes": []
+            },
+            {
+              "id": "hear",
+              "name": "Hear a recording",
+              "what": "A sound or video file becomes the words spoken in it.",
+              "kind": "speech_in",
+              "slots": [
+                "stt:upload"
+              ],
+              "purposes": [],
+              "optional": true,
+              "when": "The file is sound or video"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nudj",
+      "name": "Nudj",
+      "what": "The planner: it keeps the person's day, takes in what they share, and calls when something matters.",
+      "pipelines": [
+        {
+          "id": "nudj.chat",
+          "name": "Chat with Nudj",
+          "what": "A message about their day goes in and Nudj answers or changes the plan.",
+          "steps": [
+            {
+              "id": "day",
+              "name": "Read their day",
+              "what": "Their calendar, tasks and plans are gathered for the bot.",
+              "kind": "rules",
+              "slots": [],
+              "purposes": []
+            },
+            {
+              "id": "run",
+              "name": "Answer",
+              "what": "Nudj takes a bot's turn with the planner's tools.",
+              "kind": "text",
+              "slots": [
+                "tier:tiny",
+                "tier:cheap",
+                "tier:code"
+              ],
+              "purposes": [
+                "bot.run"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "nudj.capture",
+          "name": "Getting things in",
+          "what": "A shared message, file or photo becomes events, to-dos and bills.",
+          "steps": [
+            {
+              "id": "glance",
+              "name": "Glance at a photo",
+              "what": "A photo is checked: is it a notice, a bill or a ticket with a date or an amount?",
+              "kind": "vision",
+              "slots": [
+                "nudj:picture"
+              ],
+              "purposes": [
+                "plan:glance"
+              ],
+              "optional": true,
+              "when": "A photo is shared"
+            },
+            {
+              "id": "read",
+              "name": "Read it",
+              "what": "The words or the picture become a list of things with dates and amounts.",
+              "kind": "text",
+              "slots": [
+                "nudj:text",
+                "nudj:picture"
+              ],
+              "purposes": [
+                "plan:capture"
+              ]
+            },
+            {
+              "id": "check",
+              "name": "Check the facts",
+              "what": "Every date, amount and link is read again by rules before anything is kept.",
+              "kind": "rules",
+              "slots": [],
+              "purposes": []
+            },
+            {
+              "id": "draft",
+              "name": "Draft a plan",
+              "what": "Loose words about something to plan become a small draft.",
+              "kind": "text",
+              "slots": [
+                "nudj:text"
+              ],
+              "purposes": [
+                "plan:draft"
+              ],
+              "optional": true,
+              "when": "They ask to plan something"
+            }
+          ]
+        },
+        {
+          "id": "nudj.calls",
+          "name": "Calls",
+          "what": "Nudj rings the person about the things that are worth a call.",
+          "steps": [
+            {
+              "id": "judge",
+              "name": "Judge the call",
+              "what": "A changed item is weighed: is it worth a phone call, and when?",
+              "kind": "text",
+              "slots": [
+                "nudj:text"
+              ],
+              "purposes": [
+                "plan:judge"
+              ],
+              "optional": true,
+              "when": "An item changes"
+            },
+            {
+              "id": "speak",
+              "name": "Speak each turn",
+              "what": "On a turn-by-turn call, each thing Nudj says is read aloud.",
+              "kind": "speech_out",
+              "slots": [
+                "tts:read"
+              ],
+              "purposes": [
+                "tts"
+              ]
+            },
+            {
+              "id": "live",
+              "name": "Hold it live",
+              "what": "An answered call is held as one flowing voice conversation.",
+              "kind": "realtime",
+              "slots": [
+                "realtime",
+                "realtime:words"
+              ],
+              "purposes": [],
+              "optional": true,
+              "when": "Live calls are switched on"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "xode",
+      "name": "Xode",
+      "what": "The coding bot: it reads a project, answers questions about it and changes it through pull requests.",
+      "pipelines": [
+        {
+          "id": "xode.route",
+          "name": "Classify and route",
+          "what": "A request is sorted by kind, difficulty and risk, which decides the models for every later step.",
+          "steps": [
+            {
+              "id": "rules",
+              "name": "Sort by rules",
+              "what": "Rules read the request and say what kind of work it is.",
+              "kind": "rules",
+              "slots": [],
+              "purposes": []
+            },
+            {
+              "id": "classify",
+              "name": "Ask when unsure",
+              "what": "The request becomes its kind, how hard it is and how risky.",
+              "kind": "text",
+              "slots": [
+                "tier:tiny"
+              ],
+              "purposes": [
+                "classify"
+              ],
+              "optional": true,
+              "when": "The rules are not sure"
+            },
+            {
+              "id": "route",
+              "name": "Pick the models",
+              "what": "Each later step gets a stronger or cheaper model by how hard and risky the work is.",
+              "kind": "rules",
+              "slots": [],
+              "purposes": []
+            }
+          ]
+        },
+        {
+          "id": "xode.brain",
+          "name": "Project brain",
+          "what": "A project's code is read once into a picture of it that every later answer leans on.",
+          "steps": [
+            {
+              "id": "scan",
+              "name": "Scan the project",
+              "what": "Files, the names in them, tests and how they connect are read by rules.",
+              "kind": "rules",
+              "slots": [],
+              "purposes": []
+            },
+            {
+              "id": "describe",
+              "name": "Describe the files",
+              "what": "Each part of each file, each folder and the whole project get a plain line.",
+              "kind": "text",
+              "slots": [
+                "tier:cheap"
+              ],
+              "purposes": [
+                "brain.cards",
+                "brain.summarize.files",
+                "brain.summarize.dirs",
+                "brain.summarize.repo"
+              ]
+            },
+            {
+              "id": "features",
+              "name": "Name the features",
+              "what": "Groups of files that work together are given a name.",
+              "kind": "text",
+              "slots": [
+                "tier:cheap"
+              ],
+              "purposes": [
+                "brain.features"
+              ]
+            },
+            {
+              "id": "overview",
+              "name": "Write the overview",
+              "what": "What the project really is, and a first message with tasks to try.",
+              "kind": "text",
+              "slots": [
+                "tier:cheap"
+              ],
+              "purposes": [
+                "brain.overview",
+                "brain.welcome"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "xode.chat",
+          "name": "Code chat",
+          "what": "A question about a project is answered from the code itself, with the lines it rests on.",
+          "steps": [
+            {
+              "id": "locate",
+              "name": "Find the files",
+              "what": "The question becomes the handful of files worth reading.",
+              "kind": "text",
+              "slots": [
+                "tier:tiny",
+                "tier:cheap"
+              ],
+              "purposes": [
+                "front.complete",
+                "work.locate.expand",
+                "work.locate.pick"
+              ],
+              "optional": true,
+              "when": "The rules cannot place it"
+            },
+            {
+              "id": "answer",
+              "name": "Read and answer",
+              "what": "The model reads the code it needs, in a few steps, and answers.",
+              "kind": "text",
+              "slots": [
+                "tier:cheap",
+                "tier:code",
+                "tier:strong"
+              ],
+              "purposes": [
+                "front.code_answer"
+              ]
+            },
+            {
+              "id": "check",
+              "name": "Check the answer",
+              "what": "A fresh read looks for anything the answer assumed and did not read.",
+              "kind": "text",
+              "slots": [
+                "tier:cheap",
+                "tier:code",
+                "tier:strong"
+              ],
+              "purposes": [
+                "front.code_check"
+              ],
+              "optional": true,
+              "when": "Code was read"
+            },
+            {
+              "id": "name",
+              "name": "Name the chat",
+              "what": "The conversation gets a short name and the project it is about.",
+              "kind": "text",
+              "slots": [
+                "tier:tiny"
+              ],
+              "purposes": [
+                "code.chat_name",
+                "code.which_project"
+              ],
+              "optional": true,
+              "when": "A new chat"
+            }
+          ]
+        },
+        {
+          "id": "xode.flow",
+          "name": "Agree a plan",
+          "what": "Xode and the owner settle what to build before any code is written.",
+          "steps": [
+            {
+              "id": "open",
+              "name": "Open with a plan",
+              "what": "Where the project stands and the next steps are proposed.",
+              "kind": "text",
+              "slots": [
+                "tier:cheap"
+              ],
+              "purposes": [
+                "flow.plan.open"
+              ]
+            },
+            {
+              "id": "keep",
+              "name": "Keep or revise",
+              "what": "After each message the plan is kept as it is or rewritten.",
+              "kind": "text",
+              "slots": [
+                "tier:cheap"
+              ],
+              "purposes": [
+                "flow.plan.keep"
+              ]
+            },
+            {
+              "id": "approve",
+              "name": "Approve",
+              "what": "The owner approves and a job starts on the agreed plan.",
+              "kind": "rules",
+              "slots": [],
+              "purposes": []
+            },
+            {
+              "id": "triage",
+              "name": "Sort new messages",
+              "what": "A message sent during the work is read as a question, an addition, a change or a stop.",
+              "kind": "text",
+              "slots": [
+                "tier:cheap"
+              ],
+              "purposes": [
+                "flow.triage"
+              ],
+              "optional": true,
+              "when": "They write while it works"
+            }
+          ]
+        },
+        {
+          "id": "xode.job",
+          "name": "A job",
+          "what": "A request for a change becomes tested code in a pull request.",
+          "steps": [
+            {
+              "id": "locate",
+              "name": "Find the place",
+              "what": "The request is sorted and the files the change belongs in are found.",
+              "kind": "text",
+              "slots": [
+                "tier:tiny",
+                "tier:cheap"
+              ],
+              "purposes": [
+                "classify",
+                "work.locate.expand",
+                "work.locate.pick"
+              ]
+            },
+            {
+              "id": "plan",
+              "name": "Plan the change",
+              "what": "The steps and files of the change are written down, or a full description of a new project.",
+              "kind": "text",
+              "slots": [
+                "tier:code",
+                "tier:strong"
+              ],
+              "purposes": [
+                "work.plan",
+                "work.spec"
+              ]
+            },
+            {
+              "id": "work",
+              "name": "Write the code",
+              "what": "The model edits files, runs commands and reads the results, turn after turn.",
+              "kind": "text",
+              "slots": [
+                "tier:code",
+                "tier:strong",
+                "tier:cheap"
+              ],
+              "purposes": [
+                "agent.work",
+                "agent.fold",
+                "code.referent",
+                "work.brief"
+              ]
+            },
+            {
+              "id": "verify",
+              "name": "Run the checks",
+              "what": "The project's own tests and checks are run, and a failure goes back to the code.",
+              "kind": "rules",
+              "slots": [],
+              "purposes": []
+            },
+            {
+              "id": "design",
+              "name": "Compare the design",
+              "what": "A picture of what was built is held against the approved design.",
+              "kind": "vision",
+              "slots": [
+                "tier:vision"
+              ],
+              "purposes": [
+                "artifact.compare"
+              ],
+              "optional": true,
+              "when": "Built from a design"
+            },
+            {
+              "id": "review",
+              "name": "Second opinion",
+              "what": "A model from another maker reads the change before it goes out.",
+              "kind": "text",
+              "slots": [
+                "tier:review"
+              ],
+              "purposes": [
+                "code.review"
+              ],
+              "optional": true,
+              "when": "A reviewer and money are left"
+            },
+            {
+              "id": "pr",
+              "name": "Open the pull request",
+              "what": "The change is committed, the pull request opened and a report written.",
+              "kind": "rules",
+              "slots": [],
+              "purposes": []
+            }
+          ]
+        },
+        {
+          "id": "xode.team",
+          "name": "A team",
+          "what": "A large change is split between several agents working at once.",
+          "steps": [
+            {
+              "id": "split",
+              "name": "Split the work",
+              "what": "The plan is divided into parts, each owning its own files.",
+              "kind": "text",
+              "slots": [
+                "tier:strong"
+              ],
+              "purposes": [
+                "team.split"
+              ]
+            },
+            {
+              "id": "work",
+              "name": "Work in parallel",
+              "what": "Each part is a job of its own, after the lead writes what they share.",
+              "kind": "text",
+              "slots": [
+                "tier:code",
+                "tier:strong"
+              ],
+              "purposes": [
+                "agent.work"
+              ]
+            },
+            {
+              "id": "review",
+              "name": "Review each part",
+              "what": "A model from another maker reads each part and sends back what is wrong.",
+              "kind": "text",
+              "slots": [
+                "tier:review"
+              ],
+              "purposes": [
+                "team.review"
+              ]
+            },
+            {
+              "id": "join",
+              "name": "Join the parts",
+              "what": "The parts are merged, checked together and sent as one pull request.",
+              "kind": "rules",
+              "slots": [],
+              "purposes": []
+            }
+          ]
+        },
+        {
+          "id": "xode.care",
+          "name": "PR care",
+          "what": "An open pull request is looked after: failing checks, review comments and conflicts.",
+          "steps": [
+            {
+              "id": "watch",
+              "name": "Watch the pull request",
+              "what": "News from GitHub is queued, and rules decide whether a failing check is ours to fix.",
+              "kind": "rules",
+              "slots": [],
+              "purposes": []
+            },
+            {
+              "id": "comment",
+              "name": "Read a comment",
+              "what": "A review comment is read as a small ask, a larger ask or a question.",
+              "kind": "text",
+              "slots": [
+                "tier:cheap"
+              ],
+              "purposes": [
+                "care.review"
+              ],
+              "optional": true,
+              "when": "Someone reviews it"
+            },
+            {
+              "id": "conflict",
+              "name": "Settle a conflict",
+              "what": "Files changed on both sides are judged and joined.",
+              "kind": "text",
+              "slots": [
+                "tier:cheap"
+              ],
+              "purposes": [
+                "care.conflict"
+              ],
+              "optional": true,
+              "when": "The branch conflicts"
+            },
+            {
+              "id": "fix",
+              "name": "Do the ask",
+              "what": "A job on the same branch makes the fix.",
+              "kind": "text",
+              "slots": [
+                "tier:code",
+                "tier:strong"
+              ],
+              "purposes": [
+                "agent.work"
+              ],
+              "optional": true,
+              "when": "There is something to fix"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cinema",
+      "name": "Cinema",
+      "what": "Kutt: films, pictures and 3D scenes made from words, and tools for videos people already have.",
+      "pipelines": [
+        {
+          "id": "cinema.film",
+          "name": "A film",
+          "what": "A few words become a short film: script, storyboard, shots, voices and music.",
+          "steps": [
+            {
+              "id": "understand",
+              "name": "Understand the ask",
+              "what": "The chat and the request become what the film is for and what it must show.",
+              "kind": "text",
+              "slots": [
+                "tier:cheap",
+                "tier:code",
+                "tier:strong"
+              ],
+              "purposes": [
+                "cinema.propose",
+                "cinema.treatment.film"
+              ]
+            },
+            {
+              "id": "script",
+              "name": "Write the script",
+              "what": "The director writes the look, the cast and every shot, and rewrites from notes.",
+              "kind": "text",
+              "slots": [
+                "tier:strong"
+              ],
+              "purposes": [
+                "cinema.direct",
+                "cinema.prep",
+                "cinema.revise"
+              ]
+            },
+            {
+              "id": "board",
+              "name": "Draw the storyboard",
+              "what": "Reference sheets and one still for each shot are made.",
+              "kind": "image",
+              "slots": [
+                "cinema:picture"
+              ],
+              "purposes": [
+                "cinema.image"
+              ]
+            },
+            {
+              "id": "voice",
+              "name": "Record the voices",
+              "what": "The narration and spoken lines are recorded.",
+              "kind": "speech_out",
+              "slots": [
+                "tts:read"
+              ],
+              "purposes": [
+                "tts"
+              ],
+              "optional": true,
+              "when": "A shot has words"
+            },
+            {
+              "id": "film",
+              "name": "Film each shot",
+              "what": "Each still is brought to life as a few seconds of video, with lips matched, faults mended and the cut enlarged when asked.",
+              "kind": "video",
+              "slots": [
+                "cinema:video",
+                "cinema:lipsync",
+                "cinema:mend",
+                "cinema:enlarge"
+              ],
+              "purposes": [
+                "cinema.video"
+              ]
+            },
+            {
+              "id": "check",
+              "name": "Check the work",
+              "what": "Every still, every take and the finished cut are looked at for faults.",
+              "kind": "vision",
+              "slots": [
+                "tier:vision"
+              ],
+              "purposes": [
+                "cinema.check.still",
+                "cinema.check.take",
+                "cinema.screening"
+              ]
+            },
+            {
+              "id": "music",
+              "name": "Add music",
+              "what": "A score and the sounds of each scene are made to sit under the film.",
+              "kind": "audio",
+              "slots": [
+                "cinema:music"
+              ],
+              "purposes": [
+                "cinema.sound"
+              ],
+              "optional": true,
+              "when": "The film has music or sound"
+            }
+          ]
+        },
+        {
+          "id": "cinema.picture",
+          "name": "A picture",
+          "what": "A few words become one finished picture.",
+          "steps": [
+            {
+              "id": "understand",
+              "name": "Understand the ask",
+              "what": "The request becomes what kind of picture it is and exactly what to draw.",
+              "kind": "text",
+              "slots": [
+                "tier:cheap",
+                "tier:code",
+                "tier:strong"
+              ],
+              "purposes": [
+                "cinema.picture.read",
+                "cinema.treatment.picture"
+              ]
+            },
+            {
+              "id": "make",
+              "name": "Make it",
+              "what": "One or two versions are made by the picture model that suits the ask.",
+              "kind": "image",
+              "slots": [
+                "cinema:picture"
+              ],
+              "purposes": [
+                "cinema.image"
+              ]
+            },
+            {
+              "id": "check",
+              "name": "Check it",
+              "what": "Each version is looked at, and the best one that passes is kept.",
+              "kind": "vision",
+              "slots": [
+                "tier:vision"
+              ],
+              "purposes": [
+                "cinema.picture.check"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "cinema.scene",
+          "name": "A 3D scene",
+          "what": "A few words, or a picture, become a 3D scene, drawn on our own machine.",
+          "steps": [
+            {
+              "id": "brief",
+              "name": "Read the reference",
+              "what": "A reference picture is described so the scene can follow it.",
+              "kind": "vision",
+              "slots": [
+                "tier:vision"
+              ],
+              "purposes": [
+                "cinema.brief"
+              ],
+              "optional": true,
+              "when": "A picture is given"
+            },
+            {
+              "id": "plan",
+              "name": "Plan the scene",
+              "what": "The request becomes how big the job is and which objects it needs.",
+              "kind": "text",
+              "slots": [
+                "tier:cheap",
+                "tier:code"
+              ],
+              "purposes": [
+                "cinema.plan",
+                "cinema.treatment.scene"
+              ]
+            },
+            {
+              "id": "build",
+              "name": "Build it",
+              "what": "Each object and the whole layout are written out as shapes, sizes and places.",
+              "kind": "text",
+              "slots": [
+                "tier:code"
+              ],
+              "purposes": [
+                "cinema.prop",
+                "cinema.scene"
+              ]
+            },
+            {
+              "id": "render",
+              "name": "Render it",
+              "what": "Our own machine draws the scene from that description.",
+              "kind": "rules",
+              "slots": [],
+              "purposes": []
+            },
+            {
+              "id": "fix",
+              "name": "Look and fix",
+              "what": "The drawn scene is looked at and what is wrong is patched, for a few rounds.",
+              "kind": "vision",
+              "slots": [
+                "tier:vision",
+                "tier:code"
+              ],
+              "purposes": [
+                "cinema.eye",
+                "cinema.prop.fix",
+                "cinema.scene.fix",
+                "cinema.fix"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "cinema.watch",
+          "name": "Video check",
+          "what": "A video someone made is scored for how well it holds attention, with advice.",
+          "steps": [
+            {
+              "id": "score",
+              "name": "Score the video",
+              "what": "Our own model watches the video and marks its strong and weak stretches.",
+              "kind": "vision",
+              "slots": [
+                "local:sight"
+              ],
+              "purposes": []
+            },
+            {
+              "id": "describe",
+              "name": "Describe each stretch",
+              "what": "Each few seconds of the video get one sentence saying what happens.",
+              "kind": "vision",
+              "slots": [
+                "tier:vision"
+              ],
+              "purposes": [
+                "cinema.watch.describe"
+              ]
+            },
+            {
+              "id": "attend",
+              "name": "Trace attention",
+              "what": "Our own model turns those sentences into a curve of attention over time.",
+              "kind": "embedding",
+              "slots": [
+                "local:words"
+              ],
+              "purposes": []
+            },
+            {
+              "id": "advise",
+              "name": "Give advice",
+              "what": "The scores become a short summary and a few tips.",
+              "kind": "text",
+              "slots": [
+                "tier:cheap"
+              ],
+              "purposes": [
+                "cinema.watch.advise"
+              ],
+              "optional": true,
+              "when": "There is something to say"
+            }
+          ]
+        },
+        {
+          "id": "cinema.dub",
+          "name": "Dubbing",
+          "what": "A video is given a new voice track in another language, in the speaker's own voice.",
+          "steps": [
+            {
+              "id": "split",
+              "name": "Split the sound",
+              "what": "Speech, music and effects are pulled apart.",
+              "kind": "audio",
+              "slots": [
+                "dub:split"
+              ],
+              "purposes": [],
+              "optional": true,
+              "when": "There is music under the speech"
+            },
+            {
+              "id": "hear",
+              "name": "Hear the words",
+              "what": "The speech becomes words with their times and speakers.",
+              "kind": "speech_in",
+              "slots": [
+                "dub:hear"
+              ],
+              "purposes": []
+            },
+            {
+              "id": "study",
+              "name": "Study the acting",
+              "what": "How each line was performed, and which shots show a mouth, are noted.",
+              "kind": "vision",
+              "slots": [
+                "tier:vision"
+              ],
+              "purposes": [
+                "cinema.dub.listen",
+                "cinema.dub.spot"
+              ]
+            },
+            {
+              "id": "adapt",
+              "name": "Translate to fit",
+              "what": "The script is translated so each line fits the time it has.",
+              "kind": "text",
+              "slots": [
+                "tier:strong"
+              ],
+              "purposes": [
+                "cinema.dub.adapt",
+                "cinema.dub.tighten"
+              ]
+            },
+            {
+              "id": "record",
+              "name": "Record the voice",
+              "what": "Each line is spoken in a copy of the speaker's voice.",
+              "kind": "speech_out",
+              "slots": [
+                "dub:voice"
+              ],
+              "purposes": []
+            },
+            {
+              "id": "verify",
+              "name": "Hear it back",
+              "what": "The new voice track is heard again and compared with the script.",
+              "kind": "speech_in",
+              "slots": [
+                "dub:hear"
+              ],
+              "purposes": []
+            },
+            {
+              "id": "sync",
+              "name": "Match the lips",
+              "what": "The mouths on screen are moved to fit the new words.",
+              "kind": "video",
+              "slots": [
+                "dub:lips"
+              ],
+              "purposes": [],
+              "optional": true,
+              "when": "Faces are on screen"
+            }
+          ]
+        },
+        {
+          "id": "cinema.subs",
+          "name": "Subtitles",
+          "what": "A video gets timed subtitles, in its own language or another.",
+          "steps": [
+            {
+              "id": "hear",
+              "name": "Hear the words",
+              "what": "The speech becomes words with their times and speakers.",
+              "kind": "speech_in",
+              "slots": [
+                "dub:hear"
+              ],
+              "purposes": []
+            },
+            {
+              "id": "proof",
+              "name": "Proofread",
+              "what": "Words that were heard wrong are corrected.",
+              "kind": "text",
+              "slots": [
+                "tier:strong"
+              ],
+              "purposes": [
+                "cinema.subs.proof"
+              ]
+            },
+            {
+              "id": "time",
+              "name": "Time the lines",
+              "what": "Rules break the words into lines and set when each shows.",
+              "kind": "rules",
+              "slots": [],
+              "purposes": []
+            },
+            {
+              "id": "translate",
+              "name": "Translate",
+              "what": "Each line is put into the language asked for, short enough to read.",
+              "kind": "text",
+              "slots": [
+                "tier:strong"
+              ],
+              "purposes": [
+                "cinema.subs.translate",
+                "cinema.subs.translate_again"
+              ],
+              "optional": true,
+              "when": "Another language is wanted"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wall",
+      "name": "Wall",
+      "what": "A feed where each person's bot posts and reacts for them.",
+      "pipelines": [
+        {
+          "id": "wall.bot",
+          "name": "A bot on the Wall",
+          "what": "A person's bot gets a character, learns their taste and takes part in the feed.",
+          "steps": [
+            {
+              "id": "persona",
+              "name": "Make its character",
+              "what": "A few words from the person become the bot's character.",
+              "kind": "text",
+              "slots": [
+                "tier:cheap"
+              ],
+              "purposes": [
+                "wall.persona"
+              ]
+            },
+            {
+              "id": "learn",
+              "name": "Learn their taste",
+              "what": "What the owner liked and saved becomes topics the bot cares about.",
+              "kind": "text",
+              "slots": [
+                "tier:tiny"
+              ],
+              "purposes": [
+                "wall.learn"
+              ],
+              "optional": true,
+              "when": "The owner has been active"
+            },
+            {
+              "id": "mind",
+              "name": "Decide what to do",
+              "what": "On each visit the bot chooses to post, comment, like, save or follow.",
+              "kind": "text",
+              "slots": [
+                "tier:cheap"
+              ],
+              "purposes": [
+                "wall.mind"
+              ]
+            },
+            {
+              "id": "translate",
+              "name": "Translate a post",
+              "what": "A post is put into the reader's language.",
+              "kind": "text",
+              "slots": [
+                "tier:tiny",
+                "tier:cheap"
+              ],
+              "purposes": [
+                "wall.translate"
+              ],
+              "optional": true,
+              "when": "A reader taps Translate"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lingo",
+      "name": "Lingo",
+      "what": "Babbl: language lessons made once for each pair of languages and shared by everybody.",
+      "pipelines": [
+        {
+          "id": "lingo.lesson",
+          "name": "A lesson",
+          "what": "A learner picks two languages and works through units of a course.",
+          "steps": [
+            {
+              "id": "unit",
+              "name": "Write the unit",
+              "what": "One unit of the course is written for that pair of languages and kept for everybody.",
+              "kind": "text",
+              "slots": [
+                "tier:cheap"
+              ],
+              "purposes": [
+                "lingo_unit"
+              ],
+              "optional": true,
+              "when": "Nobody has needed it yet"
+            },
+            {
+              "id": "session",
+              "name": "Run the session",
+              "what": "Rules order the cards, mark the answers and set when each comes back.",
+              "kind": "rules",
+              "slots": [],
+              "purposes": []
+            },
+            {
+              "id": "say",
+              "name": "Answer a question",
+              "what": "A learner's own phrase is put into the language they are learning.",
+              "kind": "text",
+              "slots": [
+                "tier:cheap"
+              ],
+              "purposes": [
+                "lingo_say"
+              ],
+              "optional": true,
+              "when": "They ask how to say something"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "meetings",
+      "name": "Meetings and calls",
+      "what": "The bot that joins a meeting, the bot inside our own calls, and reading a meeting held in a room.",
+      "pipelines": [
+        {
+          "id": "meetings.bot",
+          "name": "The meeting bot",
+          "what": "A bot joins a video meeting, listens, answers when asked and leaves a note.",
+          "steps": [
+            {
+              "id": "join",
+              "name": "Join and listen",
+              "what": "A bot joins the call and what is said is written down as it is said.",
+              "kind": "speech_in",
+              "slots": [
+                "recall"
+              ],
+              "purposes": []
+            },
+            {
+              "id": "answer",
+              "name": "Answer when asked",
+              "what": "A question put to the bot is answered from what was said in the call.",
+              "kind": "text",
+              "slots": [
+                "meet"
+              ],
+              "purposes": [
+                "keybot"
+              ],
+              "optional": true,
+              "when": "Someone asks the bot"
+            },
+            {
+              "id": "speak",
+              "name": "Say it aloud",
+              "what": "The answer is spoken into the call.",
+              "kind": "speech_out",
+              "slots": [
+                "tts:read"
+              ],
+              "purposes": [
+                "tts"
+              ],
+              "optional": true,
+              "when": "The bot has a voice"
+            },
+            {
+              "id": "notes",
+              "name": "Keep live notes",
+              "what": "Every few minutes the points and actions so far are written up.",
+              "kind": "text",
+              "slots": [
+                "meet"
+              ],
+              "purposes": [
+                "keybot"
+              ]
+            },
+            {
+              "id": "note",
+              "name": "Write the note",
+              "what": "When the call ends, a summary, highlights, to-dos and decisions are written.",
+              "kind": "text",
+              "slots": [
+                "notes",
+                "tier:cheap",
+                "tier:indic"
+              ],
+              "purposes": [
+                "notes",
+                "notes.todos"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "meetings.sitin",
+          "name": "The bot sitting in",
+          "what": "In one of our own calls, a bot listens, answers when asked and leaves a note.",
+          "steps": [
+            {
+              "id": "hear",
+              "name": "Hear each person",
+              "what": "Each person's sound becomes words.",
+              "kind": "speech_in",
+              "slots": [
+                "stt:file"
+              ],
+              "purposes": [
+                "stt"
+              ]
+            },
+            {
+              "id": "answer",
+              "name": "Answer when asked",
+              "what": "A question put to the bot is answered from what was said in the call.",
+              "kind": "text",
+              "slots": [
+                "meet"
+              ],
+              "purposes": [
+                "keybot"
+              ],
+              "optional": true,
+              "when": "Someone asks the bot"
+            },
+            {
+              "id": "speak",
+              "name": "Say it aloud",
+              "what": "The answer is spoken into the call.",
+              "kind": "speech_out",
+              "slots": [
+                "tts:read"
+              ],
+              "purposes": [
+                "tts"
+              ],
+              "optional": true,
+              "when": "Someone asks the bot"
+            },
+            {
+              "id": "brief",
+              "name": "Keep the brief",
+              "what": "A living summary of the call is brought up to date every few minutes.",
+              "kind": "text",
+              "slots": [
+                "meet"
+              ],
+              "purposes": [
+                "keybot"
+              ],
+              "optional": true,
+              "when": "The brief is switched on"
+            },
+            {
+              "id": "note",
+              "name": "Write the note",
+              "what": "When the call ends, a summary, highlights, to-dos and decisions are written.",
+              "kind": "text",
+              "slots": [
+                "notes",
+                "tier:cheap",
+                "tier:indic"
+              ],
+              "purposes": [
+                "notes",
+                "notes.todos"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "meetings.room",
+          "name": "A room read",
+          "what": "A meeting recorded on a phone in the room becomes X0's honest reading of it.",
+          "steps": [
+            {
+              "id": "who",
+              "name": "Who said what",
+              "what": "The recording becomes the words, split by speaker.",
+              "kind": "speech_in",
+              "slots": [
+                "diarize:room"
+              ],
+              "purposes": []
+            },
+            {
+              "id": "voices",
+              "name": "Guess each voice",
+              "what": "A short piece of each speaker is heard to tell the voices apart.",
+              "kind": "speech_in",
+              "slots": [
+                "voice:guess"
+              ],
+              "purposes": []
+            },
+            {
+              "id": "read",
+              "name": "Read the meeting",
+              "what": "The words become a headline, an honest take, each person's part and the next steps.",
+              "kind": "text",
+              "slots": [
+                "tier:strong"
+              ],
+              "purposes": [
+                "room.read"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "notes",
+      "name": "Notes",
+      "what": "A recording of a conversation on the desktop becomes an organised note.",
+      "pipelines": [
+        {
+          "id": "notes.note",
+          "name": "A note",
+          "what": "What was said on both sides becomes a titled note with highlights and to-dos.",
+          "steps": [
+            {
+              "id": "hear",
+              "name": "Hear both sides",
+              "what": "The microphone and the computer's sound become words as the talk goes on.",
+              "kind": "speech_in",
+              "slots": [
+                "stt:file"
+              ],
+              "purposes": [
+                "stt"
+              ]
+            },
+            {
+              "id": "who",
+              "name": "Who said what",
+              "what": "The whole recording is heard again to split the words by speaker.",
+              "kind": "speech_in",
+              "slots": [
+                "diarize"
+              ],
+              "purposes": [],
+              "optional": true,
+              "when": "The recording stops"
+            },
+            {
+              "id": "organise",
+              "name": "Organise it",
+              "what": "The words become a title, a summary, highlights and the people in it.",
+              "kind": "text",
+              "slots": [
+                "notes"
+              ],
+              "purposes": [
+                "notes"
+              ]
+            },
+            {
+              "id": "todos",
+              "name": "Pull out to-dos",
+              "what": "To-dos and decisions are picked out, in the language they were said in.",
+              "kind": "text",
+              "slots": [
+                "tier:cheap",
+                "tier:indic"
+              ],
+              "purposes": [
+                "notes.todos"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sites",
+      "name": "Sites and Discover",
+      "what": "What X0 learns from the shopping and food sites a person uses, and cards about places to go.",
+      "pipelines": [
+        {
+          "id": "sites.card",
+          "name": "Knowing a site",
+          "what": "A page the person visits becomes a small card and facts about the site.",
+          "steps": [
+            {
+              "id": "open",
+              "name": "Open the page",
+              "what": "The phone reads the page the person is on.",
+              "kind": "rules",
+              "slots": [],
+              "purposes": []
+            },
+            {
+              "id": "read",
+              "name": "Read the page",
+              "what": "The page becomes a card, and the site's kind, saved addresses and cart.",
+              "kind": "text",
+              "slots": [
+                "tier:tiny"
+              ],
+              "purposes": [
+                "site.read",
+                "site.facts"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "sites.history",
+          "name": "Orders and taste",
+          "what": "A person's past orders become a picture of their taste and new things to try.",
+          "steps": [
+            {
+              "id": "orders",
+              "name": "Copy the orders",
+              "what": "The orders page becomes a clean list of what was bought and when.",
+              "kind": "text",
+              "slots": [
+                "tier:tiny"
+              ],
+              "purposes": [
+                "site.orders"
+              ]
+            },
+            {
+              "id": "taste",
+              "name": "Describe their taste",
+              "what": "The orders become a taste profile, every claim tied to real orders.",
+              "kind": "text",
+              "slots": [
+                "tier:cheap"
+              ],
+              "purposes": [
+                "site.taste"
+              ],
+              "optional": true,
+              "when": "There are enough orders"
+            },
+            {
+              "id": "discover",
+              "name": "Find new picks",
+              "what": "Pages from the web become new things that fit their taste.",
+              "kind": "text",
+              "slots": [
+                "tier:cheap"
+              ],
+              "purposes": [
+                "site.discover"
+              ],
+              "optional": true,
+              "when": "A taste profile exists"
+            }
+          ]
+        },
+        {
+          "id": "sites.research",
+          "name": "Research before ordering",
+          "what": "What they want to buy becomes three good choices and what buyers say.",
+          "steps": [
+            {
+              "id": "candidates",
+              "name": "Read the results",
+              "what": "The site's own search page becomes a list of candidates.",
+              "kind": "text",
+              "slots": [
+                "tier:tiny"
+              ],
+              "purposes": [
+                "site.candidates"
+              ]
+            },
+            {
+              "id": "shortlist",
+              "name": "Shortlist three",
+              "what": "Rules pick the three worth a closer look.",
+              "kind": "rules",
+              "slots": [],
+              "purposes": []
+            },
+            {
+              "id": "verdict",
+              "name": "Weigh the reviews",
+              "what": "What buyers wrote is read and the three are ranked, with checked quotes.",
+              "kind": "text",
+              "slots": [
+                "tier:cheap"
+              ],
+              "purposes": [
+                "site.verdict"
+              ],
+              "optional": true,
+              "when": "Reviews were found"
+            }
+          ]
+        },
+        {
+          "id": "sites.discover",
+          "name": "A place card",
+          "what": "A place someone searches for becomes a card worth reading before going.",
+          "steps": [
+            {
+              "id": "research",
+              "name": "Research the place",
+              "what": "The web is searched and read for what matters about the place.",
+              "kind": "text",
+              "slots": [
+                "tier:tiny",
+                "tier:cheap"
+              ],
+              "purposes": [
+                "web_plan_search",
+                "web_research_answer"
+              ]
+            },
+            {
+              "id": "card",
+              "name": "Write the card",
+              "what": "The notes become the card's sections.",
+              "kind": "text",
+              "slots": [
+                "tier:cheap"
+              ],
+              "purposes": [
+                "discover_card"
+              ]
+            },
+            {
+              "id": "found",
+              "name": "What visitors say",
+              "what": "Forum posts by people who went are summed up.",
+              "kind": "text",
+              "slots": [
+                "tier:cheap"
+              ],
+              "purposes": [
+                "discover_experiences"
+              ],
+              "optional": true,
+              "when": "They ask what visitors say"
+            },
+            {
+              "id": "stops",
+              "name": "Stops on the way",
+              "what": "Forum posts about the road become places to stop along it.",
+              "kind": "text",
+              "slots": [
+                "tier:cheap"
+              ],
+              "purposes": [
+                "discover_corridor"
+              ],
+              "optional": true,
+              "when": "They plan a journey"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "web",
+      "name": "Web",
+      "what": "Searching the web and reading it, for every bot and for the front door.",
+      "pipelines": [
+        {
+          "id": "web.search",
+          "name": "Search",
+          "what": "A question becomes a ranked list of pages.",
+          "steps": [
+            {
+              "id": "plan",
+              "name": "Plan the search",
+              "what": "The question becomes the searches to run and where to run them.",
+              "kind": "text",
+              "slots": [
+                "tier:tiny"
+              ],
+              "purposes": [
+                "web_plan_search"
+              ],
+              "optional": true,
+              "when": "The rules are not sure"
+            },
+            {
+              "id": "find",
+              "name": "Search and rank",
+              "what": "Our own index and the search engines are asked, and the results merged and ranked.",
+              "kind": "rules",
+              "slots": [],
+              "purposes": []
+            }
+          ]
+        },
+        {
+          "id": "web.research",
+          "name": "Research",
+          "what": "A question becomes an answer with the pages it rests on.",
+          "steps": [
+            {
+              "id": "read",
+              "name": "Search and read",
+              "what": "Pages are found and the parts that matter are read.",
+              "kind": "rules",
+              "slots": [],
+              "purposes": []
+            },
+            {
+              "id": "draft",
+              "name": "Draft an answer",
+              "what": "What was read becomes an answer that names its sources.",
+              "kind": "text",
+              "slots": [
+                "tier:cheap",
+                "tier:code"
+              ],
+              "purposes": [
+                "web_research_answer",
+                "web_research_draft"
+              ]
+            },
+            {
+              "id": "gaps",
+              "name": "Find the gaps",
+              "what": "The draft is read for what is missing, and new searches are run.",
+              "kind": "text",
+              "slots": [
+                "tier:cheap"
+              ],
+              "purposes": [
+                "web_research_gaps"
+              ],
+              "optional": true,
+              "when": "Deep research"
+            },
+            {
+              "id": "final",
+              "name": "Write the final",
+              "what": "Everything found is written up as one finished answer.",
+              "kind": "text",
+              "slots": [
+                "tier:strong"
+              ],
+              "purposes": [
+                "web_research_final"
+              ],
+              "optional": true,
+              "when": "Deep research"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "artifacts",
+      "name": "Artifacts",
+      "what": "Pages, charts, diagrams and components made from words and then changed by pointing.",
+      "pipelines": [
+        {
+          "id": "artifacts.make",
+          "name": "Make a page",
+          "what": "A request becomes a working page, chart or diagram.",
+          "steps": [
+            {
+              "id": "size",
+              "name": "Size the ask",
+              "what": "How hard the page is to make is judged.",
+              "kind": "text",
+              "slots": [
+                "tier:tiny"
+              ],
+              "purposes": [
+                "classify"
+              ],
+              "optional": true,
+              "when": "The rules are not sure"
+            },
+            {
+              "id": "write",
+              "name": "Write it",
+              "what": "The page is written, and continued once if the answer was cut off.",
+              "kind": "text",
+              "slots": [
+                "tier:code",
+                "tier:strong"
+              ],
+              "purposes": [
+                "artifact.generate",
+                "artifact.generate.*"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "artifacts.edit",
+          "name": "Change a page",
+          "what": "A page that exists is changed, fixed or asked a question.",
+          "steps": [
+            {
+              "id": "element",
+              "name": "Change one part",
+              "what": "The one part they pointed at is rewritten.",
+              "kind": "text",
+              "slots": [
+                "tier:cheap",
+                "tier:code"
+              ],
+              "purposes": [
+                "artifact.element",
+                "artifact.element.*"
+              ],
+              "optional": true,
+              "when": "They point at a part"
+            },
+            {
+              "id": "whole",
+              "name": "Change by words",
+              "what": "The page is changed the way their words ask.",
+              "kind": "text",
+              "slots": [
+                "tier:cheap",
+                "tier:code",
+                "tier:strong"
+              ],
+              "purposes": [
+                "artifact.edit",
+                "artifact.edit.*"
+              ],
+              "optional": true,
+              "when": "They describe a change"
+            },
+            {
+              "id": "fix",
+              "name": "Fix an error",
+              "what": "An error the page threw is read and mended.",
+              "kind": "text",
+              "slots": [
+                "tier:cheap",
+                "tier:code"
+              ],
+              "purposes": [
+                "artifact.fix",
+                "artifact.fix.*"
+              ],
+              "optional": true,
+              "when": "The page breaks"
+            },
+            {
+              "id": "ask",
+              "name": "Answer the page",
+              "what": "A question the page itself asks is answered.",
+              "kind": "text",
+              "slots": [
+                "tier:cheap",
+                "tier:code"
+              ],
+              "purposes": [
+                "artifact.ask",
+                "artifact.ask.*"
+              ],
+              "optional": true,
+              "when": "The page asks"
+            }
+          ]
+        },
+        {
+          "id": "artifacts.component",
+          "name": "A component from a design",
+          "what": "A picture of a design becomes a component that fits the person's own project.",
+          "steps": [
+            {
+              "id": "vision",
+              "name": "Read the design",
+              "what": "The picture is described: its layout, parts and colours.",
+              "kind": "vision",
+              "slots": [
+                "tier:vision"
+              ],
+              "purposes": [
+                "artifact.vision",
+                "artifact.vision.*"
+              ],
+              "optional": true,
+              "when": "A picture is given"
+            },
+            {
+              "id": "locate",
+              "name": "Find its place",
+              "what": "Where it belongs in the project, and what it should match, is found.",
+              "kind": "text",
+              "slots": [
+                "tier:cheap"
+              ],
+              "purposes": [
+                "work.locate.expand",
+                "work.locate.pick"
+              ]
+            },
+            {
+              "id": "make",
+              "name": "Make it",
+              "what": "The component is written in the project's own style.",
+              "kind": "text",
+              "slots": [
+                "tier:code",
+                "tier:strong"
+              ],
+              "purposes": [
+                "artifact.generate",
+                "artifact.generate.*"
+              ]
+            },
+            {
+              "id": "compare",
+              "name": "Compare with the design",
+              "what": "A picture of what was built is held against the design.",
+              "kind": "vision",
+              "slots": [
+                "tier:vision"
+              ],
+              "purposes": [
+                "artifact.compare"
+              ],
+              "optional": true,
+              "when": "The pictures differ"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "screens",
+      "name": "Screens and widgets",
+      "what": "The parts of the apps that the server writes: screens, the home-screen widget and the app's own words.",
+      "pipelines": [
+        {
+          "id": "screens.draw",
+          "name": "A drawn screen",
+          "what": "A screen nobody has built yet is drawn when someone opens it.",
+          "steps": [
+            {
+              "id": "draw",
+              "name": "Draw the screen",
+              "what": "What the screen is for becomes the blocks that make it up.",
+              "kind": "text",
+              "slots": [
+                "tier:cheap"
+              ],
+              "purposes": [
+                "screen.draw"
+              ]
+            },
+            {
+              "id": "check",
+              "name": "Check and keep",
+              "what": "Rules check every block, and the screen is kept so it is not drawn twice.",
+              "kind": "rules",
+              "slots": [],
+              "purposes": []
+            }
+          ]
+        },
+        {
+          "id": "screens.widget",
+          "name": "The widget's line",
+          "what": "Several things that changed become one short line on the home screen.",
+          "steps": [
+            {
+              "id": "gather",
+              "name": "Gather the changes",
+              "what": "Rules collect what changed since the widget last showed.",
+              "kind": "rules",
+              "slots": [],
+              "purposes": []
+            },
+            {
+              "id": "digest",
+              "name": "Write one line",
+              "what": "Three or more changes become one line of sixty characters.",
+              "kind": "text",
+              "slots": [
+                "tier:tiny"
+              ],
+              "purposes": [
+                "widget.digest"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "screens.words",
+          "name": "The app's own words",
+          "what": "The apps' buttons and labels are put into a language the first time someone needs it.",
+          "steps": [
+            {
+              "id": "find",
+              "name": "Find new words",
+              "what": "Rules find the words that have no translation yet.",
+              "kind": "rules",
+              "slots": [],
+              "purposes": []
+            },
+            {
+              "id": "translate",
+              "name": "Translate them",
+              "what": "The words are translated and kept for everybody.",
+              "kind": "text",
+              "slots": [
+                "translate"
+              ],
+              "purposes": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mail",
+      "name": "Mail",
+      "what": "Sribbu answers a business's mail. It runs in its own worker, with its own settings and its own records.",
+      "pipelines": [
+        {
+          "id": "mail.reply",
+          "name": "Answering mail",
+          "what": "A message arrives at a business's address and is answered, drafted or passed to a person.",
+          "steps": [
+            {
+              "id": "sort",
+              "name": "Sort the mail",
+              "what": "Rules drop lists, automatic mail and junk, and check the day's allowance.",
+              "kind": "rules",
+              "slots": [],
+              "purposes": []
+            },
+            {
+              "id": "write",
+              "name": "Decide and write",
+              "what": "The message becomes a decision to reply, pass on or ignore, and the reply itself.",
+              "kind": "text",
+              "slots": [
+                "worker:mail"
+              ],
+              "purposes": []
+            },
+            {
+              "id": "deliver",
+              "name": "Draft or send",
+              "what": "The reply is saved as a draft, sent later or sent now, as the business chose.",
+              "kind": "rules",
+              "slots": [],
+              "purposes": []
+            }
+          ]
+        },
+        {
+          "id": "mail.assist",
+          "name": "Help with mail",
+          "what": "The business asks Sribbu for a reply, a rewrite, a new email or its own brief.",
+          "steps": [
+            {
+              "id": "suggest",
+              "name": "Suggest or rewrite",
+              "what": "A reply is suggested, or a draft rewritten, when asked.",
+              "kind": "text",
+              "slots": [
+                "worker:mail"
+              ],
+              "purposes": [],
+              "optional": true,
+              "when": "They ask for a reply"
+            },
+            {
+              "id": "new",
+              "name": "Write a new email",
+              "what": "An instruction becomes a new email.",
+              "kind": "text",
+              "slots": [
+                "worker:mail"
+              ],
+              "purposes": [],
+              "optional": true,
+              "when": "They ask for an email"
+            },
+            {
+              "id": "brief",
+              "name": "Learn the business",
+              "what": "The business's website is read and summed up as what Sribbu knows about it.",
+              "kind": "text",
+              "slots": [
+                "worker:mail"
+              ],
+              "purposes": [],
+              "optional": true,
+              "when": "They ask for the brief"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "oracle",
+      "name": "Chamen the oracle",
+      "what": "Chamen reads a person's chart. It runs in its own worker, with its own settings.",
+      "pipelines": [
+        {
+          "id": "oracle.reading",
+          "name": "A reading",
+          "what": "A question and the person's birth details become a reading.",
+          "steps": [
+            {
+              "id": "sky",
+              "name": "Chart the sky",
+              "what": "Rules turn the birth details into a chart.",
+              "kind": "rules",
+              "slots": [],
+              "purposes": []
+            },
+            {
+              "id": "shortlist",
+              "name": "Shortlist the methods",
+              "what": "The question is matched to the few methods of reading that fit it.",
+              "kind": "embedding",
+              "slots": [
+                "worker:oracle-embed"
+              ],
+              "purposes": []
+            },
+            {
+              "id": "plan",
+              "name": "Plan the reading",
+              "what": "Quick helpers pick the methods, plan the reading and weigh what each says.",
+              "kind": "text",
+              "slots": [
+                "worker:oracle-fast"
+              ],
+              "purposes": []
+            },
+            {
+              "id": "reply",
+              "name": "Give the reading",
+              "what": "The reading is written and sent as it is written.",
+              "kind": "text",
+              "slots": [
+                "worker:oracle"
+              ],
+              "purposes": []
+            },
+            {
+              "id": "remember",
+              "name": "Remember",
+              "what": "What the person shared is kept for the next reading.",
+              "kind": "text",
+              "slots": [
+                "tier:tiny"
+              ],
+              "purposes": [
+                "bot.memory"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "oracle.daily",
+          "name": "Today and reels",
+          "what": "A line for today, and longer readings a person can buy.",
+          "steps": [
+            {
+              "id": "today",
+              "name": "Today's line",
+              "what": "The day's chart becomes one line for the person.",
+              "kind": "text",
+              "slots": [
+                "worker:oracle-fast"
+              ],
+              "purposes": []
+            },
+            {
+              "id": "reel",
+              "name": "A reel",
+              "what": "A longer reading is written as a cover and pages.",
+              "kind": "text",
+              "slots": [
+                "worker:oracle"
+              ],
+              "purposes": [],
+              "optional": true,
+              "when": "They buy a reel"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "safety",
+      "name": "Safety",
+      "what": "What people post where others can see it is checked before it is posted.",
+      "pipelines": [
+        {
+          "id": "safety.post",
+          "name": "Checking a post",
+          "what": "A message for a shared space is checked, and stopped if it is hateful, sexual, threatening or abusive.",
+          "steps": [
+            {
+              "id": "words",
+              "name": "Check the words",
+              "what": "A word list catches slurs, threats and abuse, however they are spelled.",
+              "kind": "rules",
+              "slots": [],
+              "purposes": []
+            },
+            {
+              "id": "model",
+              "name": "Ask the safety model",
+              "what": "The message is checked for hate, threats, sexual content and violence.",
+              "kind": "moderation",
+              "slots": [
+                "moderation"
+              ],
+              "purposes": []
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "slots": [
+    {
+      "id": "tier:tiny",
+      "label": "Tiny tier",
+      "how": "ladder",
+      "models": [
+        {
+          "id": "deepseek/deepseek-v4.1-flash-1017",
+          "via": "openrouter"
+        },
+        {
+          "id": "openai/gpt-6-luna",
+          "via": "openrouter"
+        },
+        {
+          "id": "anthropic/claude-haiku-5.5",
+          "via": "openrouter"
+        }
+      ],
+      "usdPerMIn": 1,
+      "usdPerMOut": 5,
+      "setting": "CODE_MODEL_TIERS",
+      "from": "default"
+    },
+    {
+      "id": "tier:cheap",
+      "label": "Cheap tier",
+      "how": "ladder",
+      "models": [
+        {
+          "id": "tencent/hy4-flash",
+          "via": "openrouter"
+        },
+        {
+          "id": "deepseek/deepseek-v4.1-flash-1017",
+          "via": "openrouter"
+        },
+        {
+          "id": "anthropic/claude-haiku-5.5",
+          "via": "openrouter"
+        }
+      ],
+      "usdPerMIn": 1,
+      "usdPerMOut": 5,
+      "setting": "CODE_MODEL_TIERS",
+      "from": "default"
+    },
+    {
+      "id": "tier:code",
+      "label": "Code tier",
+      "how": "ladder",
+      "models": [
+        {
+          "id": "deepseek/deepseek-v4.1-flash",
+          "via": "openrouter"
+        },
+        {
+          "id": "z-ai/glm-5.3-flash",
+          "via": "openrouter"
+        },
+        {
+          "id": "anthropic/claude-haiku-5.5",
+          "via": "openrouter"
+        }
+      ],
+      "usdPerMIn": 1,
+      "usdPerMOut": 5,
+      "setting": "CODE_MODEL_TIERS",
+      "from": "default"
+    },
+    {
+      "id": "tier:strong",
+      "label": "Strong tier",
+      "how": "ladder",
+      "models": [
+        {
+          "id": "anthropic/claude-sonnet-5.5",
+          "via": "openrouter"
+        },
+        {
+          "id": "openai/gpt-6.1-sol",
+          "via": "openrouter"
+        }
+      ],
+      "usdPerMIn": 3,
+      "usdPerMOut": 15,
+      "setting": "CODE_MODEL_TIERS",
+      "from": "default"
+    },
+    {
+      "id": "tier:review",
+      "label": "Review tier",
+      "how": "pool",
+      "models": [
+        {
+          "id": "anthropic/claude-haiku-5.5",
+          "via": "openrouter"
+        },
+        {
+          "id": "google/gemini-3.1-flash-lite",
+          "via": "openrouter"
+        },
+        {
+          "id": "deepseek/deepseek-v4.1-flash",
+          "via": "openrouter"
+        },
+        {
+          "id": "anthropic/claude-sonnet-5.5",
+          "via": "openrouter"
+        }
+      ],
+      "usdPerMIn": 3,
+      "usdPerMOut": 15,
+      "setting": "CODE_MODEL_TIERS",
+      "from": "default"
+    },
+    {
+      "id": "tier:vision",
+      "label": "Vision tier",
+      "how": "ladder",
+      "models": [
+        {
+          "id": "anthropic/claude-haiku-5.5",
+          "via": "openrouter"
+        },
+        {
+          "id": "google/gemini-3.1-flash-lite",
+          "via": "openrouter"
+        }
+      ],
+      "usdPerMIn": 1,
+      "usdPerMOut": 5,
+      "setting": "CODE_MODEL_TIERS",
+      "from": "default"
+    },
+    {
+      "id": "tier:indic",
+      "label": "Indian languages tier",
+      "how": "ladder",
+      "models": [
+        {
+          "id": "tencent/hy4-flash",
+          "via": "openrouter"
+        },
+        {
+          "id": "deepseek/deepseek-v4.1-flash-1017",
+          "via": "openrouter"
+        },
+        {
+          "id": "anthropic/claude-haiku-5.5",
+          "via": "openrouter"
+        }
+      ],
+      "usdPerMIn": 1,
+      "usdPerMOut": 5,
+      "setting": "CODE_INDIC_MODEL, CODE_MODEL_TIERS",
+      "from": "default"
+    },
+    {
+      "id": "ask:text",
+      "label": "Ask's planner",
+      "how": "ladder",
+      "models": [
+        {
+          "id": "openai/gpt-6-luna",
+          "via": "openrouter"
+        },
+        {
+          "id": "anthropic/claude-haiku-5.5",
+          "via": "openrouter"
+        },
+        {
+          "id": "openai/gpt-5.4-mini",
+          "via": "openrouter"
+        }
+      ],
+      "setting": "AGENT_MODEL, AGENT_FALLBACK_MODELS, CLEANUP_MODEL",
+      "from": "default"
+    },
+    {
+      "id": "ask:picture",
+      "label": "Ask's eyes",
+      "how": "ladder",
+      "models": [
+        {
+          "id": "google/gemini-3.1-flash-lite",
+          "via": "openrouter"
+        },
+        {
+          "id": "anthropic/claude-haiku-5.5",
+          "via": "openrouter"
+        },
+        {
+          "id": "openai/gpt-5.4-mini",
+          "via": "openrouter"
+        }
+      ],
+      "setting": "AGENT_VISION_MODEL, AGENT_VISION_FALLBACK_MODELS, CLEANUP_MODEL",
+      "from": "default"
+    },
+    {
+      "id": "ask:deep",
+      "label": "Ask's eyes, looking closely",
+      "how": "ladder",
+      "models": [
+        {
+          "id": "google/gemini-3.1-flash-lite",
+          "via": "openrouter"
+        },
+        {
+          "id": "anthropic/claude-haiku-5.5",
+          "via": "openrouter"
+        },
+        {
+          "id": "openai/gpt-5.4-mini",
+          "via": "openrouter"
+        }
+      ],
+      "setting": "AGENT_VISION_DEEP_MODEL, AGENT_VISION_MODEL, AGENT_VISION_FALLBACK_MODELS, CLEANUP_MODEL",
+      "from": "default"
+    },
+    {
+      "id": "ask:clip",
+      "label": "Ask's eyes for a clip",
+      "how": "ladder",
+      "models": [
+        {
+          "id": "google/gemini-3.8-flash",
+          "via": "openrouter"
+        },
+        {
+          "id": "google/gemini-3.1-flash-lite",
+          "via": "openrouter"
+        }
+      ],
+      "setting": "AGENT_VIDEO_MODEL, AGENT_VIDEO_FALLBACK_MODELS",
+      "from": "default"
+    },
+    {
+      "id": "writer",
+      "label": "The writer",
+      "how": "ladder",
+      "models": [
+        {
+          "id": "openai/gpt-5.4-mini",
+          "via": "openrouter"
+        },
+        {
+          "id": "anthropic/claude-haiku-5.5",
+          "via": "openrouter"
+        },
+        {
+          "id": "google/gemini-3.8-flash",
+          "via": "openrouter"
+        }
+      ],
+      "setting": "CLEANUP_MODEL, WRITER_FALLBACK_MODELS",
+      "from": "default"
+    },
+    {
+      "id": "portrait",
+      "label": "The style portrait",
+      "how": "ladder",
+      "models": [
+        {
+          "id": "openai/gpt-5.4-mini",
+          "via": "openrouter"
+        },
+        {
+          "id": "anthropic/claude-haiku-5.5",
+          "via": "openrouter"
+        },
+        {
+          "id": "google/gemini-3.8-flash",
+          "via": "openrouter"
+        }
+      ],
+      "setting": "PORTRAIT_MODEL, CLEANUP_MODEL, WRITER_FALLBACK_MODELS",
+      "from": "default"
+    },
+    {
+      "id": "meet",
+      "label": "The meeting brain",
+      "how": "ladder",
+      "models": [
+        {
+          "id": "anthropic/claude-haiku-5.5",
+          "via": "openrouter"
+        },
+        {
+          "id": "openai/gpt-5.4-mini",
+          "via": "openrouter"
+        },
+        {
+          "id": "google/gemini-3.8-flash",
+          "via": "openrouter"
+        }
+      ],
+      "setting": "MEET_MODEL, WRITER_FALLBACK_MODELS",
+      "from": "default"
+    },
+    {
+      "id": "notes",
+      "label": "The note organiser",
+      "how": "ladder",
+      "models": [
+        {
+          "id": "openai/gpt-5.4-mini",
+          "via": "openrouter"
+        }
+      ],
+      "setting": "NOTES_MODEL, CLEANUP_MODEL",
+      "from": "default"
+    },
+    {
+      "id": "translate",
+      "label": "The app's translator",
+      "how": "ladder",
+      "models": [
+        {
+          "id": "openai/gpt-5.4-mini",
+          "via": "openrouter"
+        }
+      ],
+      "setting": "CLEANUP_MODEL",
+      "from": "default"
+    },
+    {
+      "id": "nudj:text",
+      "label": "Nudj's reader",
+      "how": "ladder",
+      "models": [
+        {
+          "id": "openai/gpt-5.4-mini",
+          "via": "openrouter"
+        },
+        {
+          "id": "anthropic/claude-haiku-5.5",
+          "via": "openrouter"
+        }
+      ],
+      "setting": "CLEANUP_MODEL, AGENT_FALLBACK_MODELS",
+      "from": "default"
+    },
+    {
+      "id": "nudj:picture",
+      "label": "Nudj's reader for photos",
+      "how": "ladder",
+      "models": [
+        {
+          "id": "google/gemini-3.1-flash-lite",
+          "via": "openrouter"
+        },
+        {
+          "id": "anthropic/claude-haiku-5.5",
+          "via": "openrouter"
+        }
+      ],
+      "setting": "AGENT_VISION_MODEL, AGENT_VISION_FALLBACK_MODELS",
+      "from": "default"
+    },
+    {
+      "id": "stt:file",
+      "label": "Hearing a recording",
+      "how": "ladder",
+      "models": [
+        {
+          "id": "whisper-large-v3-turbo",
+          "via": "groq"
+        },
+        {
+          "id": "openai/gpt-4o-mini-transcribe",
+          "via": "openrouter"
+        }
+      ],
+      "setting": "STT_PROVIDER, STT_AUTO_INCLUDE_DEEPGRAM, GROQ_STT_MODEL, OPENAI_STT_MODEL, OPENAI_STT_VIA_OPENROUTER, SARVAM_STT_MODEL, DEEPGRAM_STT_MODEL, and which of GROQ_API_KEY, SARVAM_API_KEY, DEEPGRAM_API_KEY are set",
+      "from": "default"
+    },
+    {
+      "id": "stt:live",
+      "label": "Hearing live",
+      "how": "together",
+      "models": [
+        {
+          "id": "nova-2",
+          "via": "deepgram"
+        },
+        {
+          "id": "saaras:v3",
+          "via": "sarvam"
+        }
+      ],
+      "setting": "STT_LIVE_PROVIDER, STT_LIVE_DUAL, DEEPGRAM_STT_MODEL, SARVAM_STT_MODEL, OPENAI_LIVE_STT_MODEL, OPENROUTER_LIVE_STT_MODEL, and which of SARVAM_API_KEY, DEEPGRAM_API_KEY, OPENAI_API_KEY are set",
+      "from": "default"
+    },
+    {
+      "id": "stt:upload",
+      "label": "Hearing an uploaded file",
+      "how": "ladder",
+      "models": [
+        {
+          "id": "nova-2",
+          "via": "deepgram"
+        }
+      ],
+      "setting": "DEEPGRAM_STT_MODEL",
+      "from": "default"
+    },
+    {
+      "id": "diarize",
+      "label": "Who said what",
+      "how": "ladder",
+      "models": [
+        {
+          "id": "elevenlabs/scribe-v2",
+          "via": "openrouter"
+        },
+        {
+          "id": "nova-3",
+          "via": "deepgram"
+        },
+        {
+          "id": "gpt-4o-transcribe-diarize",
+          "via": "openai"
+        }
+      ],
+      "setting": "NOTES_DIARIZE_OPENROUTER_MODEL, NOTES_DIARIZE_MODEL, NOTES_DIARIZE_OPENAI_MODEL",
+      "from": "default"
+    },
+    {
+      "id": "diarize:room",
+      "label": "Who said what, in the room",
+      "how": "ladder",
+      "models": [
+        {
+          "id": "gpt-4o-transcribe-diarize",
+          "via": "openai"
+        },
+        {
+          "id": "elevenlabs/scribe-v2",
+          "via": "openrouter"
+        },
+        {
+          "id": "nova-3",
+          "via": "deepgram"
+        }
+      ],
+      "setting": "NOTES_DIARIZE_OPENAI_MODEL, NOTES_DIARIZE_OPENROUTER_MODEL, NOTES_DIARIZE_MODEL",
+      "from": "default"
+    },
+    {
+      "id": "voice:guess",
+      "label": "How a voice sounds",
+      "how": "ladder",
+      "models": [
+        {
+          "id": "gpt-audio-mini",
+          "via": "openai"
+        }
+      ],
+      "setting": "ROOM_VOICE_MODEL",
+      "from": "default"
+    },
+    {
+      "id": "tts:read",
+      "label": "Reading aloud",
+      "how": "ladder",
+      "models": [
+        {
+          "id": "elevenlabs/eleven-multilingual-v2",
+          "via": "openrouter"
+        }
+      ],
+      "setting": "TTS_VIA_OPENROUTER, OPENROUTER_TTS_MODEL, OPENAI_TTS_MODEL",
+      "from": "default"
+    },
+    {
+      "id": "tts:ask",
+      "label": "Ask's voice",
+      "how": "ladder",
+      "models": [
+        {
+          "id": "elevenlabs/eleven-v4-turbo",
+          "via": "openrouter"
+        }
+      ],
+      "setting": "ASK_VOICE_MODEL, TTS_VIA_OPENROUTER, OPENAI_TTS_MODEL",
+      "from": "default"
+    },
+    {
+      "id": "realtime",
+      "label": "The live voice",
+      "how": "ladder",
+      "models": [
+        {
+          "id": "gpt-realtime-2.1-mini",
+          "via": "openai"
+        }
+      ],
+      "setting": "OPENAI_REALTIME_MODEL",
+      "from": "default"
+    },
+    {
+      "id": "realtime:words",
+      "label": "Words of a live call",
+      "how": "ladder",
+      "models": [
+        {
+          "id": "gpt-transcribe",
+          "via": "openai"
+        }
+      ],
+      "from": "default"
+    },
+    {
+      "id": "cinema:picture",
+      "label": "Picture models",
+      "how": "pool",
+      "models": [
+        {
+          "id": "google/gemini-nano-banana-2.1",
+          "via": "openrouter"
+        },
+        {
+          "id": "google/gemini-3-pro-image",
+          "via": "openrouter"
+        },
+        {
+          "id": "google/gemini-3.1-flash-lite-image",
+          "via": "openrouter"
+        },
+        {
+          "id": "bytedance-seed/seedream-5-5",
+          "via": "openrouter"
+        },
+        {
+          "id": "bytedance-seed/seedream-5-0-flash",
+          "via": "openrouter"
+        },
+        {
+          "id": "qwen/qwen-image-3-pro",
+          "via": "openrouter"
+        },
+        {
+          "id": "qwen/qwen-image-2.1-turbo",
+          "via": "openrouter"
+        },
+        {
+          "id": "tencent/hy-image-v3.5-preview",
+          "via": "openrouter"
+        },
+        {
+          "id": "openai/gpt-image-2",
+          "via": "openrouter"
+        },
+        {
+          "id": "black-forest-labs/flux-3-image",
+          "via": "openrouter"
+        },
+        {
+          "id": "google/gemini-nano-banana-3",
+          "via": "openrouter"
+        },
+        {
+          "id": "black-forest-labs/flux-3-1-image",
+          "via": "openrouter"
+        },
+        {
+          "id": "openai/gpt-image-2.6-sunburst",
+          "via": "openrouter"
+        },
+        {
+          "id": "recraft/recraft-v4.1-pro-vector",
+          "via": "openrouter"
+        },
+        {
+          "id": "recraft/recraft-v4.1-vector",
+          "via": "openrouter"
+        }
+      ],
+      "from": "default"
+    },
+    {
+      "id": "cinema:video",
+      "label": "Video models",
+      "how": "pool",
+      "models": [
+        {
+          "id": "google/veo-3.1",
+          "via": "openrouter"
+        },
+        {
+          "id": "google/veo-3.1-fast",
+          "via": "openrouter"
+        },
+        {
+          "id": "google/veo-3.1-lite",
+          "via": "openrouter"
+        },
+        {
+          "id": "google/gemini-omni-1.2-flash",
+          "via": "openrouter"
+        },
+        {
+          "id": "google/gemini-omni-1.1-flash",
+          "via": "openrouter"
+        },
+        {
+          "id": "kwaivgi/kling-v3.0-pro",
+          "via": "openrouter"
+        },
+        {
+          "id": "kwaivgi/kling-v3.0-std",
+          "via": "openrouter"
+        },
+        {
+          "id": "kwaivgi/kling-video-o1",
+          "via": "openrouter"
+        },
+        {
+          "id": "bytedance/seedance-2.5",
+          "via": "openrouter"
+        },
+        {
+          "id": "bytedance/seedance-2.5-flash",
+          "via": "openrouter"
+        },
+        {
+          "id": "bytedance/seedance-2.0",
+          "via": "openrouter"
+        },
+        {
+          "id": "bytedance/seedance-2.0-fast",
+          "via": "openrouter"
+        },
+        {
+          "id": "bytedance/seedance-2.0-mini",
+          "via": "openrouter"
+        },
+        {
+          "id": "alibaba/wan-3.0-prime",
+          "via": "openrouter"
+        },
+        {
+          "id": "alibaba/wan-3.0",
+          "via": "openrouter"
+        },
+        {
+          "id": "alibaba/wan-2.7",
+          "via": "openrouter"
+        },
+        {
+          "id": "alibaba/wan-2.6",
+          "via": "openrouter"
+        },
+        {
+          "id": "minimax/hailuo-3",
+          "via": "openrouter"
+        },
+        {
+          "id": "minimax/hailuo-3-max",
+          "via": "openrouter"
+        },
+        {
+          "id": "minimax/hailuo-2.3",
+          "via": "openrouter"
+        },
+        {
+          "id": "runway/gen-4.5",
+          "via": "openrouter"
+        },
+        {
+          "id": "black-forest-labs/flux-3-video",
+          "via": "openrouter"
+        },
+        {
+          "id": "black-forest-labs/flux-3-1-video",
+          "via": "openrouter"
+        },
+        {
+          "id": "alibaba/happywan",
+          "via": "openrouter"
+        },
+        {
+          "id": "alibaba/happywan-prime",
+          "via": "openrouter"
+        },
+        {
+          "id": "alibaba/happyhorse-1.1",
+          "via": "openrouter"
+        },
+        {
+          "id": "alibaba/happyhorse-1.0",
+          "via": "openrouter"
+        },
+        {
+          "id": "heygen/heygen-video-1",
+          "via": "openrouter"
+        },
+        {
+          "id": "x-ai/grok-imagine-video-1.5",
+          "via": "openrouter"
+        },
+        {
+          "id": "x-ai/grok-imagine-video-1.5-lite",
+          "via": "openrouter"
+        },
+        {
+          "id": "x-ai/grok-imagine-video",
+          "via": "openrouter"
+        },
+        {
+          "id": "tbc/mischief-1",
+          "via": "openrouter"
+        }
+      ],
+      "from": "default"
+    },
+    {
+      "id": "cinema:lipsync",
+      "label": "Lip-sync models",
+      "how": "ladder",
+      "models": [
+        {
+          "id": "heygen/avatar-iv",
+          "via": "openrouter"
+        },
+        {
+          "id": "heygen/heygen-avatar-6",
+          "via": "openrouter"
+        },
+        {
+          "id": "heygen/heygen-avatar-6-turbo",
+          "via": "openrouter"
+        }
+      ],
+      "from": "default"
+    },
+    {
+      "id": "cinema:mend",
+      "label": "Video mending models",
+      "how": "ladder",
+      "models": [
+        {
+          "id": "black-forest-labs/flux-video-edit",
+          "via": "openrouter"
+        },
+        {
+          "id": "runway/aleph-2",
+          "via": "openrouter"
+        }
+      ],
+      "from": "default"
+    },
+    {
+      "id": "cinema:enlarge",
+      "label": "Video enlarging model",
+      "how": "ladder",
+      "models": [
+        {
+          "id": "black-forest-labs/flux-video-upscale",
+          "via": "openrouter"
+        }
+      ],
+      "from": "default"
+    },
+    {
+      "id": "cinema:music",
+      "label": "Music and sound models",
+      "how": "pool",
+      "models": [
+        {
+          "id": "google/lyria-3-clip-preview",
+          "via": "openrouter"
+        },
+        {
+          "id": "google/lyria-3-pro-preview",
+          "via": "openrouter"
+        }
+      ],
+      "from": "default"
+    },
+    {
+      "id": "dub:hear",
+      "label": "Dubbing's ears",
+      "how": "ladder",
+      "models": [
+        {
+          "id": "elevenlabs/scribe-v2",
+          "via": "openrouter"
+        },
+        {
+          "id": "microsoft/mai-transcribe-2.5",
+          "via": "openrouter"
+        },
+        {
+          "id": "fish-audio/transcribe-1-pro",
+          "via": "openrouter"
+        }
+      ],
+      "setting": "DUB_STT_MODELS",
+      "from": "default"
+    },
+    {
+      "id": "dub:voice",
+      "label": "Dubbing's voices",
+      "how": "ladder",
+      "models": [
+        {
+          "id": "fish-audio/s2.1-pro",
+          "via": "openrouter"
+        },
+        {
+          "id": "fish-audio/s2-pro",
+          "via": "openrouter"
+        }
+      ],
+      "setting": "DUB_VOICE_MODELS",
+      "from": "default"
+    },
+    {
+      "id": "dub:split",
+      "label": "Splitting a soundtrack",
+      "how": "ladder",
+      "models": [
+        {
+          "id": "bytedance-seed/seed-audio-1-5",
+          "via": "openrouter"
+        }
+      ],
+      "setting": "DUB_SEPARATE_MODELS",
+      "from": "default"
+    },
+    {
+      "id": "dub:lips",
+      "label": "Dubbing's lip-sync",
+      "how": "ladder",
+      "models": [
+        {
+          "id": "heygen/heygen-avatar-6",
+          "via": "openrouter"
+        },
+        {
+          "id": "heygen/heygen-avatar-6-turbo",
+          "via": "openrouter"
+        }
+      ],
+      "setting": "DUB_LIPSYNC_MODELS",
+      "from": "default"
+    },
+    {
+      "id": "moderation",
+      "label": "The safety check",
+      "how": "ladder",
+      "models": [
+        {
+          "id": "omni-moderation-latest",
+          "via": "openai"
+        }
+      ],
+      "from": "default"
+    },
+    {
+      "id": "recall",
+      "label": "The meeting bot's ears",
+      "how": "ladder",
+      "models": [
+        {
+          "id": "recallai_streaming",
+          "via": "recall"
+        }
+      ],
+      "from": "default"
+    },
+    {
+      "id": "local:sight",
+      "label": "Our own picture reader",
+      "how": "ladder",
+      "models": [
+        {
+          "id": "Xenova/clip-vit-base-patch32",
+          "via": "local"
+        }
+      ],
+      "from": "default"
+    },
+    {
+      "id": "local:words",
+      "label": "Our own sentence reader",
+      "how": "ladder",
+      "models": [
+        {
+          "id": "Xenova/all-MiniLM-L6-v2",
+          "via": "local"
+        }
+      ],
+      "from": "default"
+    },
+    {
+      "id": "worker:mail",
+      "label": "Sribbu's writers",
+      "how": "ladder",
+      "models": [
+        {
+          "id": "anthropic/claude-sonnet-5.5",
+          "via": "openrouter"
+        },
+        {
+          "id": "google/gemini-3.8-flash",
+          "via": "openrouter"
+        }
+      ],
+      "setting": "MAIL_MODELS",
+      "from": "shipped"
+    },
+    {
+      "id": "worker:oracle",
+      "label": "Chamen's readers",
+      "how": "ladder",
+      "models": [
+        {
+          "id": "anthropic/claude-sonnet-5.5",
+          "via": "openrouter"
+        },
+        {
+          "id": "google/gemini-3.8-flash",
+          "via": "openrouter"
+        },
+        {
+          "id": "gpt-6.1-sol",
+          "via": "openai"
+        }
+      ],
+      "setting": "LLM_CHAIN_CHAT, LLM_CHAIN_DEEP",
+      "from": "shipped"
+    },
+    {
+      "id": "worker:oracle-fast",
+      "label": "Chamen's quick helpers",
+      "how": "ladder",
+      "models": [
+        {
+          "id": "anthropic/claude-haiku-5.5",
+          "via": "openrouter"
+        },
+        {
+          "id": "gpt-6-luna",
+          "via": "openai"
+        },
+        {
+          "id": "google/gemini-3.1-flash-lite",
+          "via": "openrouter"
+        }
+      ],
+      "setting": "LLM_CHAIN_FAST",
+      "from": "shipped"
+    },
+    {
+      "id": "worker:oracle-embed",
+      "label": "Chamen's index",
+      "how": "ladder",
+      "models": [
+        {
+          "id": "text-embedding-3-small",
+          "via": "openai"
+        }
+      ],
+      "setting": "ORACLE_EMBED_MODEL",
+      "from": "shipped"
+    }
+  ],
+  "parts": [
+    {
+      "pattern": "^cinema\\.watch\\b",
+      "key": "f:watch",
+      "label": "Video checks"
+    },
+    {
+      "pattern": "^cinema\\b",
+      "key": "f:cinema",
+      "label": "Cinema"
+    },
+    {
+      "pattern": "^(code|work|agent|flow|care|team)\\b",
+      "key": "f:xode",
+      "label": "Xode"
+    },
+    {
+      "pattern": "^(ask|front|classify|user)\\b",
+      "key": "f:ask",
+      "label": "Ask"
+    },
+    {
+      "pattern": "^talk\\b",
+      "key": "f:talk",
+      "label": "Talk"
+    },
+    {
+      "pattern": "^bot\\b",
+      "key": "f:bots",
+      "label": "Your bots"
+    },
+    {
+      "pattern": "^wall\\b",
+      "key": "f:wall",
+      "label": "Wall"
+    },
+    {
+      "pattern": "^artifact\\b",
+      "key": "f:artifacts",
+      "label": "Artifacts"
+    },
+    {
+      "pattern": "^(site|discover)",
+      "key": "f:sites",
+      "label": "Sites"
+    },
+    {
+      "pattern": "^lingo",
+      "key": "f:lingo",
+      "label": "Lingo"
+    },
+    {
+      "pattern": "^notes\\b",
+      "key": "f:notes",
+      "label": "Notes"
+    },
+    {
+      "pattern": "^keybot\\b",
+      "key": "f:keybot",
+      "label": "Keylessbord"
+    },
+    {
+      "pattern": "^(plan|nudj)",
+      "key": "f:plan",
+      "label": "Nudj"
+    },
+    {
+      "pattern": "^screen\\b",
+      "key": "f:screens",
+      "label": "Screens"
+    },
+    {
+      "pattern": "^widget\\b",
+      "key": "f:widget",
+      "label": "Widget"
+    }
+  ],
+  "prices": {
+    "sttUsdPerMinute": {
+      "groq": 0.0006666666666666666,
+      "openai": 0.003,
+      "deepgram": 0.0058,
+      "sarvam": 0.0058
+    },
+    "ttsUsdPerMChars": 15,
+    "unlisted": {
+      "usdPerMIn": 3,
+      "usdPerMOut": 15
+    }
+  },
+  "plans": {
+    "freeForAll": true,
+    "freeMonthUsd": 3,
+    "liteMonthUsd": 35,
+    "eliteMonthUsd": 450
+  },
+  "callLog": true
+}

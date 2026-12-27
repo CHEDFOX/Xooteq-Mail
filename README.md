@@ -29,7 +29,8 @@ xooteq-mail/
   nginx-postal.conf      the dashboard behind the VPS's existing nginx
   certbot-hook.sh        hands renewed certificates to the SMTP server
   .env.example           the few values to fill in
-  dashboard/             Xooteq Mail: the inbox, companies, forms, rules, AI replies, sending
+  dashboard/             Xooteq Mail: the inbox, companies, forms, rules, AI replies, sending,
+                         and App insights (the app's pipelines, models, costs and people, for the team)
   mobile/                the phone app (iPhone and Android), see its own README
   postal-bridge/         lets the dashboard run Postal (apps, keys, domains, message log)
   engine.py              sets up and configures Stalwart (the mailboxes)
@@ -568,9 +569,92 @@ npm test             # unit tests
 #   createdb sb && createdb sb2 && createdb plain
 #   for w in sb sb2 plain; do psql -d $w -v which=$w -f test/users-fixture.sql; done
 #   XM_TEST_PG=postgresql://postgres@localhost:5432/postgres npm test
+# App insights against a real Postgres: "x0", an empty database with X0 Bot's schema (its
+# migrations run over a Supabase-like auth schema), must be on the same server; the tests
+# make their own copies of the small world in test/x0-fixture.sql and drop them afterwards.
 npm run typecheck
 XM_EMAIL=… XM_PASSWORD=… python3 test/e2e.py   # end to end against a local Stalwart
 ```
+
+## App insights: the app, for the team
+
+Beside the mailboxes, the dashboard has a second area, **App insights**
+(`/app`, the chart button at the foot of the rail): everything about the app
+(X0 Bot) on a few pages, for the team to read directly.
+
+| Page | What it shows |
+|---|---|
+| **Overview** | What needs a look (a model gone, retiring or failing), people, active people, asks and cost by day, and which parts of the app are used. |
+| **Pipelines** | Every pipeline of the app as a short row of steps, with the model each step asks first. Open a step for the whole ladder behind it, whether each model is still served, and how much the step was used. |
+| **Models** | Every model the app is set to use: live, retiring on a date or gone at its provider; calls, calls not answered and why, fallbacks, time and cost; the latest failures. |
+| **Costs** | What the app costs at its providers: by day, by part of the app, by model, by what the calls were for, by person; who pays; and what the numbers leave out. |
+| **People** | Everyone who uses the app. A person's page has what they asked and what was answered, grouped by time (today, yesterday, this week, then by month), everything the app keeps about them as counts, their use and cost, plan and devices. |
+
+### Where it reads from
+
+One place: **the app's own Postgres database, read only**, the same way the
+Users tab reads (a `READ ONLY` transaction with a 15-second limit; the
+connection string sealed like the AI keys). **App insights → Connection**:
+paste the connection string, or pick one already saved for a Users tab. It has
+to be Supabase's `postgres` login (Connect → Session pooler): a restricted
+login reads nothing through the database's row security, and the Connect
+screen says so rather than showing empty pages. Nothing is ever written to the
+app's database.
+
+Two things come from the app's server itself, which writes them into that same
+database once it runs a version with its `insights` part (TAILZU-BACKEND,
+`docs/insights.md`, migration `0146`):
+
+- **its map**: the pipelines and the models it is really set to use right now.
+  Until it has written one, the pages show the copy this dashboard ships with
+  (`dashboard/server/insights/map.shipped.json`, the defaults in the app's code)
+  and say so.
+- **its call log**: how every call to a model ended, counted by day. Until then
+  Models knows answered calls only (from the app's token log), and says so.
+
+Whether a provider still serves a model, the dashboard checks itself: once a
+day, and on **Check now**, it reads OpenRouter's public list of models and marks
+each model on the map live, retiring (with the date) or gone, remembering when
+it first went missing. Models served directly by OpenAI, Groq, Deepgram, Sarvam
+or Recall are not on that list and read "Not checked".
+
+A table the database does not have yet (an older database, a migration not run)
+reads as zero and is named under Connection; nothing fails.
+
+### Who can see it: Team
+
+`App insights → Team` (owners only) adds people who sign in to the dashboard:
+
+- **Owner**: everything, mail included. The login made at setup is one.
+- **Team**: App insights only. No mailboxes, no companies, no settings: every
+  mail route answers them 403, and the app shows them nothing else.
+- **Team, with People pages**: also who uses the app and what they asked it.
+
+From the server: `docker compose exec dashboard node server/cli.ts add-member
+EMAIL [--people]`.
+
+### What of people's words is shown
+
+The People pages show what a person asked the app and what it answered: Talk,
+every bot's chat, Xode's chats and jobs, cinema, errands, routines, computer
+tasks, research, Discover, asks made of the meeting bot.
+
+The app's privacy policy and its own screens promise people more than that for
+some of what they write, and the dashboard keeps those promises:
+
+- **Private, counted and not shown** unless an owner switches it on under
+  Connection: what was dictated or typed with the keyboard ("Only you can see
+  it" on its history screen), and requests through connected apps with Ask's
+  short memory ("Only you can see them" in the policy). Change what the app
+  tells people before switching either on.
+- **Never shown, whatever is switched on**: messages between people in Spaces,
+  notes and meeting transcripts, the Book, what bots remember, calendar and plan
+  items, the text of files, health and birth details, anything from connected
+  apps, phone numbers, tokens and keys. A person's page counts them; no query
+  reads their content.
+
+Every time someone opens a person's page, reads what they asked, or reads
+private writing, it is written down, and **Connection → Who looked** lists it.
 
 ## Deploying: main goes live by itself
 

@@ -29,7 +29,9 @@ function companyOf(req: FastifyRequest) {
 
 export async function mailRoutes(app: FastifyInstance) {
   app.addHook("preHandler", async (req, reply) => {
-    if (req.url.startsWith("/api/c/") || req.url === "/api/unread") await requireOwner(req, reply);
+    // By the address alone: a query string after it must not walk past the sign-in.
+    const at = req.url.split("?")[0]!;
+    if (at.startsWith("/api/c/") || at === "/api/unread") await requireOwner(req, reply);
   });
 
   app.get("/api/c/:cid/session", async (req) => {

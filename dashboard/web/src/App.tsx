@@ -18,6 +18,8 @@ function Routes() {
     if (loading || (offline && !me)) return;
     if (!me && route.page !== "login") go("/login", true);
     else if (me && route.page === "login") go("/", true);
+    // A team member has App insights and nothing else: every other address leads there.
+    else if (me && me.owner.role === "team" && route.page !== "app") go("/app", true);
     else if (me && route.page === "home") {
       const first = me.companies[0];
       go(first ? { page: "mail", cid: first.id, box: "inbox" } : "/settings/new", true);
@@ -26,7 +28,7 @@ function Routes() {
 
   useEffect(() => {
     const c = me?.companies.find((x) => (route.page === "mail" || route.page === "search") && x.id === route.cid);
-    document.title = c ? `${c.name} · Xooteq Mail` : route.page === "settings" ? "Settings · Xooteq Mail" : "Xooteq Mail";
+    document.title = c ? `${c.name} · Xooteq Mail` : route.page === "settings" ? "Settings · Xooteq Mail" : route.page === "app" ? "App insights · Xooteq" : "Xooteq Mail";
   }, [me, route]);
 
   if (loading) return <div className="splash"><Mark size={40} /></div>;
@@ -43,7 +45,7 @@ function Routes() {
     );
   }
   if (!me) return route.page === "login" ? <Login /> : <div className="splash"><Mark size={40} /></div>;
-  if (route.page === "home" || route.page === "login") return <div className="splash"><Mark size={40} /></div>;
+  if (route.page === "home" || route.page === "login" || (me.owner.role === "team" && route.page !== "app")) return <div className="splash"><Mark size={40} /></div>;
   return (
     <div className="app">
       <UpdateBar />

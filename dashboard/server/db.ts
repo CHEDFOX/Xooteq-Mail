@@ -1,7 +1,8 @@
 // The dashboard's own records, in one SQLite file under DATA_DIR. Mail itself
 // lives in Stalwart; this keeps what Stalwart has no place for: the logins, the
 // companies as the dashboard shows them, each address's folder, auto-reply and
-// AI mode, the rules, the AI providers and company profiles, the AI log.
+// AI mode, the rules, the AI providers and company profiles, the AI log, and
+// what App insights keeps of its own.
 import fs from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
@@ -84,6 +85,26 @@ const migrations: string[] = [
      token TEXT NOT NULL UNIQUE, platform TEXT NOT NULL DEFAULT '', label TEXT NOT NULL DEFAULT '',
      session_hash TEXT, created_at INTEGER NOT NULL, last_seen INTEGER NOT NULL);
    CREATE INDEX push_devices_owner ON push_devices(owner_id);`,
+  // App insights (insights/). A login is an owner (everything) or a team member
+  // (App insights only), who may or may not open the People pages. One app's
+  // database is connected, its string sealed like the others. The provider's
+  // model list as it was last read (when, and what went wrong, are in meta under
+  // insight_catalog_at and insight_catalog_error). And every time someone opened
+  // a person's pages: who, whom, what, when.
+  `ALTER TABLE owners ADD COLUMN role TEXT NOT NULL DEFAULT 'owner';
+   ALTER TABLE owners ADD COLUMN can_people INTEGER NOT NULL DEFAULT 1;
+   CREATE TABLE insight_app (
+     id TEXT PRIMARY KEY, name TEXT NOT NULL, url_enc TEXT NOT NULL, url_hint TEXT NOT NULL,
+     show TEXT NOT NULL DEFAULT '{}', created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL);
+   CREATE TABLE insight_catalog (
+     provider TEXT NOT NULL, model TEXT NOT NULL, name TEXT, status TEXT NOT NULL, expires_on TEXT,
+     price_in REAL, price_out REAL, first_seen INTEGER NOT NULL, last_seen INTEGER, gone_since INTEGER,
+     PRIMARY KEY (provider, model));
+   CREATE TABLE insight_views (
+     id INTEGER PRIMARY KEY, at INTEGER NOT NULL, owner_id INTEGER NOT NULL, owner_email TEXT NOT NULL,
+     person TEXT NOT NULL, person_label TEXT NOT NULL DEFAULT '', what TEXT NOT NULL);
+   CREATE INDEX insight_views_at ON insight_views(at);
+   CREATE INDEX insight_views_once ON insight_views(owner_id, person, what, at);`,
 ];
 
 db.exec("CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT)");

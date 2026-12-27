@@ -18,11 +18,20 @@ import { mailRoutes } from "./routes/mail.ts";
 import { adminRoutes } from "./routes/admin.ts";
 import { aiRoutes } from "./routes/ai.ts";
 import { hookRoutes } from "./routes/hooks.ts";
+import { teamRoutes } from "./routes/team.ts";
+import { insightRoutes } from "./routes/insights.ts";
+import { insightStatsRoutes } from "./routes/insightsStats.ts";
+import { insightPeopleRoutes } from "./routes/insightsPeople.ts";
+import { InsightError } from "./insights/source.ts";
 
 declare module "fastify" {
   interface FastifyRequest {
     owner?: Owner;
     rawBody?: Buffer;
+  }
+  interface FastifyInstance {
+    /** Every route as it was registered: the tests walk it to check who each is open to. */
+    routeTable: { method: string; url: string }[];
   }
 }
 
@@ -74,12 +83,18 @@ export async function buildApp(opts: { logger?: boolean } = {}): Promise<Fastify
     }
   });
 
+  const routeTable: { method: string; url: string }[] = [];
+  app.decorate("routeTable", routeTable);
+  app.addHook("onRoute", (r) => {
+    for (const method of [r.method].flat()) routeTable.push({ method, url: r.url });
+  });
+
   app.setErrorHandler((err: Error, req, reply) => {
     if (err instanceof InputError || err instanceof AiError) {
       reply.code(err instanceof AiError && err.status && err.status >= 500 ? 502 : 400).send({ error: err.message });
       return;
     }
-    if (err instanceof UsersError) {
+    if (err instanceof UsersError || err instanceof InsightError) {
       reply.code(err.status).send({ error: err.message });
       return;
     }
@@ -111,6 +126,10 @@ export async function buildApp(opts: { logger?: boolean } = {}): Promise<Fastify
   await app.register(formRoutes);
   await app.register(sendingRoutes);
   await app.register(appUserRoutes);
+  await app.register(teamRoutes);
+  await app.register(insightRoutes);
+  await app.register(insightStatsRoutes);
+  await app.register(insightPeopleRoutes);
 
   // The web app: hashed assets cached for a year, index.html never.
   const web = config.webDir;

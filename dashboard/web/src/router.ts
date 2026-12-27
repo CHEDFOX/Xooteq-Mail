@@ -4,6 +4,8 @@
 //                                            junk, trash, or a folder's id (f-<id>)
 //   /search/<company>?q=...
 //   /settings[/<section>[/<company>[/<tab>]]]
+//   /app[/<view>[/<id>]]                     App insights: overview, pipelines, models,
+//                                            costs, people (and one person), team, connect
 //   /login
 import { useEffect, useState } from "react";
 
@@ -12,7 +14,8 @@ export type Route =
   | { page: "login" }
   | { page: "mail"; cid: string; box: string; thread?: string }
   | { page: "search"; cid: string; q: string; thread?: string }
-  | { page: "settings"; section: string; cid?: string; tab?: string };
+  | { page: "settings"; section: string; cid?: string; tab?: string }
+  | { page: "app"; view: string; id?: string };
 
 export function parse(loc: Location = window.location): Route {
   const parts = loc.pathname.split("/").filter(Boolean).map(decodeURIComponent);
@@ -21,6 +24,7 @@ export function parse(loc: Location = window.location): Route {
   if (parts[0] === "mail" && parts[1]) return { page: "mail", cid: parts[1], box: parts[2] || "inbox", thread: parts[3] };
   if (parts[0] === "search" && parts[1]) return { page: "search", cid: parts[1], q: q.get("q") ?? "", thread: parts[2] };
   if (parts[0] === "settings") return { page: "settings", section: parts[1] || "companies", cid: parts[2], tab: parts[3] };
+  if (parts[0] === "app") return { page: "app", view: parts[1] || "overview", id: parts[2] };
   return { page: "home" };
 }
 
@@ -32,6 +36,7 @@ export function href(r: Route): string {
     case "mail": return `/mail/${e(r.cid)}/${e(r.box)}${r.thread ? `/${e(r.thread)}` : ""}`;
     case "search": return `/search/${e(r.cid)}${r.thread ? `/${e(r.thread)}` : ""}?q=${e(r.q)}`;
     case "settings": return `/settings/${e(r.section)}${r.cid ? `/${e(r.cid)}` : ""}${r.cid && r.tab ? `/${e(r.tab)}` : ""}`;
+    case "app": return `/app${r.view !== "overview" || r.id ? `/${e(r.view)}` : ""}${r.id ? `/${e(r.id)}` : ""}`;
   }
 }
 

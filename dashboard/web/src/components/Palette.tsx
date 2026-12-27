@@ -5,7 +5,7 @@ import { useMailData } from "../mailData";
 import { go, type Route } from "../router";
 import { useApp } from "../store";
 import { cls } from "../util";
-import { Activity, At, Building, Globe, Inbox, Key, Moon, Pencil, Plus, Rules, Search, Send, Settings, Sparkle, Sun, User } from "../icons";
+import { Activity, At, Building, Chart, Chip, Coin, Flow, Globe, Inbox, Key, Moon, Pencil, Plus, Rules, Search, Send, Settings, Sparkle, Sun, User, Users } from "../icons";
 
 type Cmd = { id: string; label: string; hint?: string; group: string; icon: ReactNode; run: () => void; keywords?: string };
 
@@ -57,6 +57,11 @@ export function Palette({ route }: { route: Route }) {
       out.push({ id: `cd-${c.id}`, label: `${c.name}: domain and DNS`, group: "Settings", icon: <Globe size={16} />, run: run(() => go({ page: "settings", section: "company", cid: c.id, tab: "dns" })), keywords: "mx spf dkim dmarc records" });
     });
     out.push(
+      { id: "app", label: "App insights: overview", group: "App insights", icon: <Chart size={16} />, run: run(() => go("/app")), keywords: "x0 bot dashboard health" },
+      { id: "app-pipelines", label: "Pipelines and their models", group: "App insights", icon: <Flow size={16} />, run: run(() => go("/app/pipelines")), keywords: "x0 steps flow" },
+      { id: "app-models", label: "Models: failures and retirements", group: "App insights", icon: <Chip size={16} />, run: run(() => go("/app/models")), keywords: "x0 provider openrouter retired errors" },
+      { id: "app-costs", label: "Costs", group: "App insights", icon: <Coin size={16} />, run: run(() => go("/app/costs")), keywords: "x0 spend money dollars" },
+      { id: "app-people", label: "People who use the app", group: "App insights", icon: <Users size={16} />, run: run(() => go("/app/people")), keywords: "x0 users conversations" },
       { id: "new", label: "Add a company", group: "Settings", icon: <Plus size={16} />, run: run(() => go("/settings/new")), keywords: "domain new mailbox" },
       { id: "sending", label: "Sending: apps, SMTP and API keys", group: "Settings", icon: <Send size={16} />, run: run(() => go("/settings/sending")), keywords: "postal smtp api supabase message log bounces" },
       { id: "ai", label: "AI providers and keys", group: "Settings", icon: <Key size={16} />, run: run(() => go("/settings/ai")), keywords: "openai anthropic claude gemini key model" },

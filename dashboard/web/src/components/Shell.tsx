@@ -14,6 +14,7 @@ import { Composer } from "./Composer";
 import { Palette } from "./Palette";
 import { Help } from "./Help";
 import { Settings } from "./settings/Settings";
+import { Insights } from "./insights/Insights";
 
 export function Shell({ route }: { route: Route }) {
   const app = useApp();
@@ -27,6 +28,8 @@ export function Shell({ route }: { route: Route }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const mod = e.metaKey || e.ctrlKey;
+      // The shortcuts are the mailboxes': a team member has none.
+      if (me?.owner.role === "team") return;
       if (mod && e.key.toLowerCase() === "k") { e.preventDefault(); setPalette(!palette); return; }
       if (mod && /^[1-9]$/.test(e.key)) {
         const c = me?.companies[Number(e.key) - 1];
@@ -59,7 +62,7 @@ export function Shell({ route }: { route: Route }) {
   const floatingCompany = app.company(floating?.cid);
 
   return (
-    <div className={cls("shell", drawer && "drawer-open", route.page === "settings" && "is-settings")}>
+    <div className={cls("shell", drawer && "drawer-open", (route.page === "settings" || route.page === "app") && "is-settings")}>
       <Rail route={route} />
       {(route.page === "mail" || route.page === "search") && company ? (
         <>
@@ -76,6 +79,8 @@ export function Shell({ route }: { route: Route }) {
         </>
       ) : route.page === "settings" ? (
         <main className="main main-settings"><Settings route={route} /></main>
+      ) : route.page === "app" ? (
+        <main className="main main-settings"><Insights route={route} /></main>
       ) : (
         <main className="main"><NoCompany /></main>
       )}
