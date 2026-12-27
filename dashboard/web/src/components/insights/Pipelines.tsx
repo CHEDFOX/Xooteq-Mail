@@ -5,6 +5,7 @@
 import { useMemo, useState } from "react";
 import { cls } from "../../util";
 import { Alert as AlertIcon, ChevronRight, Search } from "../../icons";
+import { Mark } from "./charts";
 import { Card, Pill, Segmented } from "../../ui";
 import { PageHead } from "../settings/Settings";
 import type { ModelState, Pipeline, PipelinesPage, Slot, Step, StepKind } from "../../insights/types";
@@ -65,11 +66,12 @@ function firstState(slots: Slot[], models: Record<string, ModelState>): "gone" |
   return worst;
 }
 
+/** Whether a model is still served, said by a mark and a word: a ring for live, a dashed ring for on its way out, an X for gone. */
 export function StatusPill({ state }: { state: ModelState | undefined }) {
-  if (!state || state.status === "unchecked") return <Pill>Not checked</Pill>;
-  if (state.status === "gone") return <Pill tone="error" dot>Gone</Pill>;
-  if (state.status === "retiring") return <Pill tone="warn" dot>Retires {state.expiresOn ? dayText(state.expiresOn) : "soon"}</Pill>;
-  return <Pill tone="ok" dot>Live</Pill>;
+  if (!state || state.status === "unchecked") return <span className="ins-status is-quiet">Not checked</span>;
+  if (state.status === "gone") return <span className="ins-status"><Mark kind="failed" />Gone</span>;
+  if (state.status === "retiring") return <span className="ins-status"><Mark kind="waiting" />Retires {state.expiresOn ? dayText(state.expiresOn) : "soon"}</span>;
+  return <span className="ins-status"><Mark kind="done" />Live</span>;
 }
 
 export function Pipelines({ src }: { src: Connected }) {
@@ -98,7 +100,7 @@ export function Pipelines({ src }: { src: Connected }) {
         actions={<Segmented size="sm" value={days} onChange={setDays} options={DAYS} />} />
       <LoadState loading={loading} error={error} has={!!data} />
       {data && (
-        <div className={loading ? "ins-stale" : undefined}>
+        <div className={cls("ins-block", loading && "ins-stale")}>
           {!data.live && <div className="notice notice-warn"><AlertIcon size={16} /><span>This is the map as the code ships it. Once the app's server runs a version with App insights, it writes its own here, with the models it is really set to use.</span></div>}
           <div className="ins-toolbar">
             <label className="ins-search"><Search size={15} /><input className="input" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find a pipeline, a step or a model" aria-label="Find a pipeline, a step or a model" /></label>
@@ -146,7 +148,7 @@ function PipelineRow({ id, p, slots, data, shared, open, setOpen, days }: {
             <li key={s.id} className={cls("ins-step", s.kind === "rules" && "is-rules", s.optional && "is-optional", open === key && "is-open", bad && `is-${bad}`)}>
               {i > 0 && <ChevronRight size={14} className="ins-arrow" />}
               <button type="button" aria-expanded={open === key} onClick={() => setOpen(open === key ? null : key)}>
-                <span className="ins-step-kind">{KIND[s.kind]}{s.optional ? " · sometimes" : ""}</span>
+                <span className="ins-step-kind">{bad && <Mark kind={bad === "gone" ? "failed" : "waiting"} />}{KIND[s.kind]}{s.optional ? " · sometimes" : ""}</span>
                 <b>{s.name}</b>
                 {firsts.length > 0 ? (
                   <span className="ins-step-models">

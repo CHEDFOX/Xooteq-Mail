@@ -62,7 +62,7 @@ export function Shell({ route }: { route: Route }) {
   const floatingCompany = app.company(floating?.cid);
 
   return (
-    <div className={cls("shell", drawer && "drawer-open", (route.page === "settings" || route.page === "app") && "is-settings")}>
+    <div className={cls("shell", drawer && "drawer-open", (route.page === "settings" || route.page === "app") && "is-settings", route.page === "app" && "is-app")}>
       <Rail route={route} />
       {(route.page === "mail" || route.page === "search") && company ? (
         <>

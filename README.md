@@ -582,6 +582,14 @@ Beside the mailboxes, the dashboard has a second area, **App insights**
 (`/app`, the chart button at the foot of the rail): everything about the app
 (X0 Bot) on a few pages, for the team to read directly.
 
+It is drawn in the app's own look, at the app's own sizes
+(`dashboard/web/src/components/insights/insights.css`): white and ink with
+greys, colour only for the bots (Xode moss, Keylessbord clay, Nudj ochre…),
+a status said by a shape and never by a colour, cards at radius 20, pill
+buttons, ink columns for charts. In a window it has the app's sidebar, which
+narrows to its icons as the window does; on a phone the pages sit in a
+floating pill at the foot, as the app's tabs do, and tables read as lists.
+
 | Page | What it shows |
 |---|---|
 | **Overview** | What needs a look (a model gone, retiring or failing), people, active people, asks and cost by day, and which parts of the app are used. |

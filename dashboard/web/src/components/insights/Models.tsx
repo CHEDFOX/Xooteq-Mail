@@ -5,14 +5,14 @@ import { Fragment, useMemo, useState } from "react";
 import { post } from "../../api";
 import { useApp } from "../../store";
 import { cls } from "../../util";
-import { Alert as AlertIcon, Check, ChevronDown, Info, Refresh } from "../../icons";
-import { Button, Card, Pill, Segmented } from "../../ui";
+import { Alert as AlertIcon, Check, ChevronDown, Refresh } from "../../icons";
+import { Button, Card, Segmented } from "../../ui";
 import { PageHead } from "../settings/Settings";
 import type { ModelRow, ModelsPage, Outcome } from "../../insights/types";
 import type { Connected } from "./Insights";
 import { LoadState } from "./Overview";
 import { StatusPill } from "./Pipelines";
-import { Stat, Strip } from "./charts";
+import { Mark, Stat, Strip } from "./charts";
 import { ago, dayText, daysUntil, modelParts, ms, n, pct, rate, short, usd } from "./format";
 import { useLoad } from "./load";
 
@@ -75,7 +75,7 @@ export function Models({ src }: { src: Connected }) {
         </>} />
       <LoadState loading={loading} error={error} has={!!d} />
       {d && (
-        <div className={loading ? "ins-stale" : undefined}>
+        <div className={cls("ins-block", loading && "ins-stale")}>
           {!d.callLog && <div className="notice notice-warn"><AlertIcon size={16} /><span>The app is not keeping its call log yet, so only answered calls are known here and failures are not. It starts once the app's server runs a version with App insights and its database has the table for it.</span></div>}
           {d.callLog && d.since && <p className="ins-foot">The call log starts on {dayText(d.since, true)}: failures before that day were not counted.</p>}
           {d.catalog.error && <div className="notice notice-warn"><AlertIcon size={16} /><span>The provider's list could not be read ({d.catalog.error}). What is shown is from {d.catalog.checkedAt ? ago(d.catalog.checkedAt) : "before"}.</span></div>}
@@ -92,7 +92,7 @@ export function Models({ src }: { src: Connected }) {
                 {[...gone, ...bad.filter((m) => !gone.includes(m)), ...retiring.filter((m) => !bad.includes(m))].map((m) => <TroubleRow key={m.id} m={m} span={span} />)}
                 {[...outBySlot].map(([label, list]) => (
                   <li key={label} className="ins-trouble-row is-info">
-                    <Info size={17} />
+                    <Mark kind="done" />
                     <div>
                       <b>{list.length} of the {label.toLowerCase()} {list.length === 1 ? "is" : "are"} not on the provider's list</b>
                       <p><span className="mono">{list.map((m) => m.id).join(", ")}</span>. The app picks from the ones that are there, so nothing fails. Take {list.length === 1 ? "it" : "them"} off its list, or check the {list.length === 1 ? "name" : "names"}.</p>
@@ -103,6 +103,7 @@ export function Models({ src }: { src: Connected }) {
             </Card>
           )}
 
+          <section className="ins-area">
           <div className="ins-toolbar">
             <h3 className="ins-h">All models</h3>
             <span className="bar-fill" />
@@ -124,9 +125,9 @@ export function Models({ src }: { src: Connected }) {
                       <b className="mono">{p.name}</b>
                       <small>{p.maker || m.via}{m.usedBy.length ? ` · ${m.usedBy[0]!.label}${m.usedBy.length > 1 ? ` and ${m.usedBy.length - 1} more` : ""}` : " · not on the map"}</small>
                     </span>
-                    <span role="cell">{!m.configured ? <Pill>Seen in calls</Pill> : leftOut(m) ? <Pill>Not offered</Pill> : <StatusPill state={m} />}</span>
+                    <span role="cell">{!m.configured ? <span className="ins-status is-quiet">Seen in calls</span> : leftOut(m) ? <span className="ins-status is-quiet">Not offered</span> : <StatusPill state={m} />}</span>
                     <span role="cell" className="is-num">{m.calls ? short(m.calls) : ""}</span>
-                    <span role="cell" className={cls("is-num", failing(m) && "ins-bad")}>{m.failed ? <>{n(m.failed)} <small>{rate(m.failRate)}</small></> : m.calls && d.callLog ? <Check size={14} className="ins-good" /> : ""}</span>
+                    <span role="cell" className={cls("is-num", failing(m) && "ins-bad")}>{m.failed ? <>{n(m.failed)} <small>{rate(m.failRate)}</small></> : m.calls && d.callLog ? <Check size={14} className="ins-good" /> : null}</span>
                     <span role="cell" className="is-num">{m.fallbacks ? n(m.fallbacks) : ""}</span>
                     <span role="cell" className="is-num">{ms(m.avgMs)}</span>
                     <span role="cell" className="is-num">{m.usd ? usd(m.usd) : ""}</span>
@@ -137,6 +138,7 @@ export function Models({ src }: { src: Connected }) {
               );
             })}
           </div>
+          </section>
 
           <Card title="Latest failures" subtitle="Each line is one day, one purpose and one way of failing.">
             {d.failures.length === 0 ? <p className="ins-none">{d.callLog ? `No call failed in ${span}.` : "Failures are not being counted yet."}</p> : (
@@ -190,7 +192,7 @@ function TroubleRow({ m, span }: { m: ModelRow; span: string }) {
   const top = Object.entries(m.statuses).sort((a, b) => b[1] - a[1])[0];
   return (
     <li className={cls("ins-trouble-row", m.status === "gone" || failing(m) ? "is-error" : "is-warn")}>
-      <AlertIcon size={17} />
+      <Mark kind={m.status === "gone" ? "failed" : failing(m) ? "needs" : "waiting"} />
       <div>
         <b className="mono">{m.id}</b>
         {m.status === "gone" && <p>Its provider does not serve it any more{m.goneSince ? ` (first seen missing ${ago(m.goneSince)})` : ""}. {first.length ? `It is the first choice for ${first.map((u) => u.label).join(", ")}, so every call there starts with a miss and falls to the next model.` : `It is a fallback in ${where}.`}</p>}

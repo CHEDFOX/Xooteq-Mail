@@ -6,7 +6,37 @@ import { useState, type ReactNode } from "react";
 import { cls } from "../../util";
 import { dayText } from "./format";
 
-/** Which colour a series wears: three for telling parts apart, and two that mean answered and not answered. */
+/** The app's own mark: eight dots in a ring and two eyes. */
+export function X0Mark({ size = 28 }: { size?: number }) {
+  const dots: [number, number, number][] = [[17, 4, 2], [26, 7, 2], [30, 16, 2], [27, 25, 2], [17, 30, 2], [7, 25, 2], [4, 16, 2], [8, 7, 2], [13, 15, 2.6], [21, 15, 2.6]];
+  return <svg width={size} height={size} viewBox="0 0 34 34" fill="currentColor" aria-hidden>{dots.map(([x, y, r], i) => <circle key={i} cx={x} cy={y} r={r} />)}</svg>;
+}
+
+/**
+ * A status said by a shape, as the app says it, never by a colour: needs a look is a filled dot, fine is a hollow ring,
+ * on its way out is a dashed ring, gone or failed is a small X.
+ */
+export type MarkKind = "needs" | "done" | "waiting" | "failed";
+export function Mark({ kind, size = 8 }: { kind: MarkKind; size?: number }) {
+  return (
+    <svg className="ins-mark" width={size} height={size} viewBox="0 0 8 8" fill="none" stroke="currentColor" aria-hidden>
+      {kind === "needs" ? <circle cx="4" cy="4" r="4" fill="currentColor" stroke="none" />
+        : kind === "done" ? <circle cx="4" cy="4" r="3.25" strokeWidth="1.5" />
+        : kind === "waiting" ? <circle cx="4" cy="4" r="3.25" strokeWidth="1.5" strokeDasharray="1.7 1.7" />
+        : <path d="M1 1l6 6M7 1L1 7" strokeWidth="1.6" strokeLinecap="round" />}
+    </svg>
+  );
+}
+
+/** The colour a part of the app wears: its bot's own. Anything that is no bot's stays ink. */
+export function partColor(key: string): string | undefined {
+  const k = key.replace(/^f:/, "");
+  const bot = ({ xode: "code", talk: "talk", ask: "talk", keybot: "keybot", plan: "plan", code: "code", travel: "travel", oracle: "oracle", cinema: "cinema", watch: "cinema",
+    mail: "mail", meet: "meet", lingo: "lingo", bots: "bots" } as Record<string, string>)[k];
+  return bot ? `var(--bot-${bot})` : undefined;
+}
+
+/** Which colour a series wears: ink, one bot's colour and a grey for telling parts apart, and two for answered and not. */
 export type Tone = 1 | 2 | 3 | "ok" | "bad" | "quiet";
 export type Series = { label: string; tone: Tone };
 
@@ -78,11 +108,11 @@ export function DayBars({ days, series, format, height = 150, label }: {
       <div className="ins-axis" aria-hidden>
         {ticks.map((i, k) => <span key={i} style={{ left: `${((i + 0.5) / days.length) * 100}%` }} className={k === 0 ? "is-first" : k === ticks.length - 1 ? "is-last" : ""}>{dayText(days[i]!.day)}</span>)}
       </div>
-      <table className="ins-sr">
+      <div className="ins-sr"><table>
         <caption>{label}</caption>
         <thead><tr><th>Day</th>{series.map((s) => <th key={s.label}>{s.label}</th>)}</tr></thead>
         <tbody>{days.map((d) => <tr key={d.day}><td>{d.day}</td>{series.map((s, k) => <td key={s.label}>{format(d.values[k] ?? 0)}</td>)}</tr>)}</tbody>
-      </table>
+      </table></div>
     </figure>
   );
 }
@@ -104,7 +134,7 @@ export function Strip({ days, label }: { days: { day: string; ok: number; failed
 
 /** A list of shares, biggest first: a name, a bar as long as its share of the biggest, and its number. */
 export function Shares({ rows, format, empty = "Nothing yet.", tone = 1 }: {
-  rows: { key: string; label: ReactNode; value: number; note?: ReactNode; href?: string; onClick?: (e: React.MouseEvent) => void }[];
+  rows: { key: string; label: ReactNode; value: number; note?: ReactNode; href?: string; onClick?: (e: React.MouseEvent) => void; color?: string }[];
   format: (v: number) => string; empty?: string; tone?: Tone;
 }) {
   const top = Math.max(0, ...rows.map((r) => r.value));
@@ -115,7 +145,7 @@ export function Shares({ rows, format, empty = "Nothing yet.", tone = 1 }: {
         const inner = (
           <>
             <span className="ins-share-name">{r.label}{r.note && <small>{r.note}</small>}</span>
-            <span className="ins-share-bar"><i className={`ins-tone-${tone}`} style={{ width: `${top > 0 ? Math.max(r.value > 0 ? 1.5 : 0, (100 * r.value) / top) : 0}%` }} /></span>
+            <span className="ins-share-bar"><i className={`ins-tone-${tone}`} style={{ width: `${top > 0 ? Math.max(r.value > 0 ? 2 : 0, (100 * r.value) / top) : 0}%`, ...(r.color ? { background: r.color } : {}) }} /></span>
             <span className="ins-share-value">{format(r.value)}</span>
           </>
         );

@@ -10,7 +10,8 @@ import { PageHead } from "../settings/Settings";
 import type { CostsPage } from "../../insights/types";
 import type { Connected } from "./Insights";
 import { DAYS, LoadState, type Days } from "./Overview";
-import { DayBars, Shares, Stat, type Series } from "./charts";
+import { cls } from "../../util";
+import { DayBars, Shares, Stat, partColor, type Series } from "./charts";
 import { inr, n, plural, short, usd } from "./format";
 import { useLoad } from "./load";
 
@@ -30,7 +31,7 @@ export function Costs({ src }: { src: Connected }) {
         actions={<Segmented size="sm" value={days} onChange={setDays} options={DAYS} />} />
       <LoadState loading={loading} error={error} has={!!d} />
       {d && (
-        <div className={loading ? "ins-stale" : undefined}>
+        <div className={cls("ins-block", loading && "ins-stale")}>
           <div className="ins-stats">
             <Stat label="Today" value={usd(d.totals.today)} note={inr(d.totals.today, d.usdInr)} />
             <Stat label="This month" value={usd(d.totals.month)} note={`${inr(d.totals.month, d.usdInr)} · last month ${usd(d.totals.lastMonth)}${change !== null && Math.abs(change) < 9.99 ? ` (${change >= 0 ? "+" : ""}${Math.round(change * 100)}%)` : ""}`} />
@@ -42,7 +43,7 @@ export function Costs({ src }: { src: Connected }) {
           </Card>
           <div className="ins-two">
             <Card title="By part of the app" subtitle="Which part spent it.">
-              <Shares format={usd} rows={d.byPart.map((p) => ({ key: p.key, label: p.label, value: p.usd }))} empty="Nothing was spent in these days." />
+              <Shares format={usd} rows={d.byPart.map((p) => ({ key: p.key, label: p.label, value: p.usd, color: partColor(p.key) }))} empty="Nothing was spent in these days." />
             </Card>
             <Card title="By model" subtitle={d.byModel.length === 0 ? "No model calls in these days." : exactModels ? "The provider's own charge for each model, from the call log." : "Tokens at the provider's list price: an estimate until the call log covers these days."}
               actions={d.byModel.length > 0 ? <Pill tone={exactModels ? "ok" : "warn"}>{exactModels ? "Exact" : "Estimate"}</Pill> : undefined}>

@@ -12,7 +12,7 @@ import type { Holding, Interaction, PersonPage, Timeline } from "../../insights/
 import type { Connected } from "./Insights";
 import { LoadState } from "./Overview";
 import { PlanPill, reachOf, whoOf } from "./People";
-import { DayBars, Shares, Stat } from "./charts";
+import { DayBars, Shares, Stat, partColor } from "./charts";
 import { ago, dateText, n, plural, short, timeText, usd } from "./format";
 import { useLoad } from "./load";
 
@@ -24,7 +24,7 @@ const DEVICE: Record<string, string> = { phone: "Phone", computer: "Computer", t
 export function Person({ id, src }: { id: string; src: Connected }) {
   const { data, error, loading } = useLoad<PersonPage>(`/api/insights/people/${encodeURIComponent(id)}`);
   const [tab, setTab] = useState<Tab>("asked");
-  const back = <a className="set-back ins-back" href="/app/people" onClick={onNav("/app/people")}><ChevronLeft size={16} />People</a>;
+  const back = <div className="ins-backbar"><a href="/app/people" onClick={onNav("/app/people")}><ChevronLeft size={24} />People</a></div>;
   if (!data) return <>{back}<LoadState loading={loading} error={error} has={false} /></>;
   const p = data.person;
   const who = whoOf(p);
@@ -32,7 +32,7 @@ export function Person({ id, src }: { id: string; src: Connected }) {
     <>
       {back}
       <header className="ins-person">
-        <Avatar name={who} email={p.email ?? p.phone ?? p.id} size={52} />
+        <Avatar name={who} email={p.email ?? p.phone ?? p.id} size={56} />
         <div>
           <h2>{who}{p.username && p.name && <small>@{p.username}</small>}</h2>
           <p>
@@ -134,6 +134,21 @@ function Asked({ id, data, src }: { id: string; data: PersonPage; src: Connected
   );
 }
 
+/** The colour of the bot an ask went to: Talk's for Talk, a built-in bot's own, the one grey of the bots people make. */
+function whereColor(it: Interaction): string | undefined {
+  const l = it.label.toLowerCase();
+  if (it.surface === "talk") return "var(--bot-talk)";
+  if (it.surface.startsWith("xode") || l.startsWith("xode")) return "var(--bot-code)";
+  if (it.surface === "cinema" || l.startsWith("kutt")) return "var(--bot-cinema)";
+  if (it.surface === "keyboard") return "var(--bot-keybot)";
+  if (it.surface === "meeting") return "var(--bot-meet)";
+  if (it.surface === "bot") {
+    const built = ({ nudj: "plan", nomaz: "travel", chamen: "oracle", babbl: "lingo", sribbu: "mail", keylessbord: "keybot", kutt: "cinema", xode: "code" } as Record<string, string>)[l];
+    return built ? `var(--bot-${built})` : "var(--bot-bots)";
+  }
+  return undefined;
+}
+
 const LONG = 700;
 /** A conversation named after its own first words says nothing the ask does not. */
 const sameStart = (title: string, query: string | null) => !!query && query.toLowerCase().startsWith(title.replace(/[….]+$/, "").trim().toLowerCase());
@@ -154,7 +169,7 @@ function Item({ it }: { it: Interaction }) {
     <article className="ins-item">
       <header>
         <time dateTime={it.at} title={new Date(it.at).toLocaleString()}>{dateText(it.at)}, {timeText(it.at)}</time>
-        <span className="ins-item-where">{it.label}</span>
+        <span className="ins-item-where"><i style={{ background: whereColor(it) }} />{it.label}</span>
         {it.sessionTitle && !sameStart(it.sessionTitle, it.query) && <span className="ins-item-session">{it.sessionTitle}</span>}
         <span className="bar-fill" />
         {it.state && <Pill tone={/fail|error|refus/i.test(it.state) ? "error" : /done|ok|complete|sent/i.test(it.state) ? "ok" : "neutral"}>{it.state.replace(/_/g, " ")}</Pill>}
@@ -219,7 +234,7 @@ function Use({ data }: { data: PersonPage }) {
       </div>
       <div className="ins-two">
         <Card title="Which parts they use" subtitle="Asks in the last 30 days, and what each part cost.">
-          <Shares format={n} rows={u.byPart.map((p) => ({ key: p.key, label: p.label, value: p.asks, note: p.usd ? usd(p.usd) : undefined }))} empty="Nothing in the last 30 days." />
+          <Shares format={n} rows={u.byPart.map((p) => ({ key: p.key, label: p.label, value: p.asks, color: partColor(p.key) ?? "var(--bot-bots)", note: p.usd ? usd(p.usd) : undefined }))} empty="Nothing in the last 30 days." />
         </Card>
         <Card title="Models that answered them" subtitle={`${short(u.tokensIn30)} tokens in and ${short(u.tokensOut30)} out, in the last 30 days.`}>
           <Shares format={short} rows={u.byModel.map((m) => ({ key: m.model, label: <span className="mono">{m.model}</span>, value: m.tokensIn + m.tokensOut, note: `${n(m.calls)} calls` }))} empty="No model calls in the last 30 days." />

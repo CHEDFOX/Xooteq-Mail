@@ -19,8 +19,9 @@ const phoneText = (p: string) => (/^\d{8,15}$/.test(p) ? `+${p}` : p);
 export const whoOf = (p: Pick<PersonRow, "name" | "username" | "email" | "phone">) => p.name || (p.username ? `@${p.username}` : null) || p.email || (p.phone ? phoneText(p.phone) : null) || "No name";
 export const reachOf = (p: Pick<PersonRow, "email" | "phone">) => p.email || (p.phone ? phoneText(p.phone) : "");
 
+/** The plan as a chip: filled when they pay, an outline when they do not. */
 export function PlanPill({ plan, paying }: { plan: string; paying: boolean }) {
-  return <Pill tone={paying ? "info" : "neutral"}>{plan}</Pill>;
+  return <span className={cls("pill", paying && "is-filled")}>{plan}</span>;
 }
 
 export function People({ src }: { src: Connected }) {
@@ -74,7 +75,7 @@ export function People({ src }: { src: Connected }) {
               const who = whoOf(p);
               return (
                 <a key={p.id} role="row" className="ins-tr" href={href(to)} onClick={onNav(to)}>
-                  <span role="cell" className="ins-who"><Avatar name={who} email={p.email ?? p.phone ?? p.id} size={30} /><span><b className={p.name ? undefined : "is-none"}>{who}</b>{p.username && p.name && <small>@{p.username}</small>}</span></span>
+                  <span role="cell" className="ins-who"><Avatar name={who} email={p.email ?? p.phone ?? p.id} size={36} /><span><b className={p.name ? undefined : "is-none"}>{who}</b>{p.username && p.name && <small>@{p.username}</small>}</span></span>
                   <span role="cell" className="ins-reach"><span className="ins-clip">{reachOf(p)}</span>{p.provider && <Pill>{PROVIDER[p.provider] ?? p.provider}</Pill>}</span>
                   <span role="cell"><PlanPill plan={p.plan} paying={p.paying} /></span>
                   <span role="cell" className="is-num">{p.asks30 ? n(p.asks30) : ""}</span>

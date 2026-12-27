@@ -4,7 +4,7 @@
 import { useEffect, useState } from "react";
 import { del, get, put } from "../../api";
 import { useApp } from "../../store";
-import { Alert, Check, Database, Lock } from "../../icons";
+import { Alert, Check, Lock } from "../../icons";
 import { Button, Card, Field, Input, Pill, Toggle } from "../../ui";
 import { PageHead } from "../settings/Settings";
 import type { InsightSource, PrivateSurface, SavedConnection, ViewRow } from "../../insights/types";
@@ -137,7 +137,6 @@ function Views() {
         <ul className="ins-views">
           {data.map((v) => (
             <li key={v.id}>
-              <Database size={14} />
               <span><b>{v.by}</b> {WHAT[v.what]}: <a href={`/app/people/${encodeURIComponent(v.person)}`}>{v.personLabel || v.person}</a></span>
               <time title={new Date(v.at).toLocaleString()}>{dateText(new Date(v.at).toISOString())}, {timeText(new Date(v.at).toISOString())}</time>
             </li>
