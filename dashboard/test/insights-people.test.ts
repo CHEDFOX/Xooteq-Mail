@@ -137,7 +137,9 @@ test("against the fixture world", { skip: !PG && "XM_TEST_PG not set" }, async (
   };
   const connected = await call("PUT", "/api/insights/source", { url: world.url });
   assert.equal(connected.status, 200, connected.text);
-  assert.deepEqual(connected.body.show, { keyboard: false, requests: false });
+  // Private writing is shown from the start; these tests begin with it hidden and switch it on where they mean to.
+  assert.deepEqual(connected.body.show, { keyboard: true, requests: true });
+  await show(false, false);
 
   const list = async (query = "", as: Who = "owner"): Promise<PeoplePage> => {
     const r = await call("GET", `${PEOPLE}${query ? `?${query}` : ""}`, undefined, as);

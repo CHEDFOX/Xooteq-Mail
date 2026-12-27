@@ -43,7 +43,8 @@ export function Insights({ route }: { route: AppRoute }) {
   const [error, setError] = useState("");
   const load = useCallback(() => {
     setError("");
-    return get<InsightSource>("/api/insights/source").then(setSrc).catch((e) => { setError((e as Error).message); setSrc({ connected: false }); });
+    return get<InsightSource>("/api/insights/source").then((s) => { setSrc(s); if (!s.connected && s.note) setError(s.note); })
+      .catch((e) => { setError((e as Error).message); setSrc({ connected: false }); });
   }, []);
   useEffect(() => { load(); }, [load]);
 

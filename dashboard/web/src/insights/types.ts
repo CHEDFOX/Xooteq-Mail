@@ -107,7 +107,8 @@ export interface Member {
 export type PrivateSurface = "keyboard" | "requests";
 
 export type InsightSource =
-  | { connected: false }
+  /** `note`: why a connection saved under a Users tab was tried and could not be used here, when one was. */
+  | { connected: false; note?: string }
   | {
       connected: true;
       /** What the app is called on every page ("X0 Bot"). */
@@ -115,6 +116,8 @@ export type InsightSource =
       /** user@host:port/database, never the password. */
       hint: string;
       updatedAt: number;
+      /** The company or app whose Users tab holds this connection, when App insights shares it; null when it has its own. */
+      shared: string | null;
       show: Record<PrivateSurface, boolean>;
       /** The map: live when the app's server published it into the database; else the copy this dashboard ships with. */
       map: { live: boolean; atMs: number | null; version: string | null };

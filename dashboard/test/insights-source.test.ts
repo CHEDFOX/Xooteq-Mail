@@ -315,8 +315,10 @@ test("against a real Postgres", { skip: !PG && "XM_TEST_PG not set" }, async (t)
     assert.equal(c.body.connected, true);
     assert.equal(c.body.name, "X0 Bot");
     assert.equal(c.body.hint, `${host()}/x0`);
-    assert.deepEqual(c.body.show, { keyboard: false, requests: false });
-    assert.deepEqual(Object.keys(c.body).sort(), ["connected", "hint", "map", "missing", "name", "show", "updatedAt"]);
+    // Both kinds of private writing are shown from the start, as the owner decided; each has its switch.
+    assert.deepEqual(c.body.show, { keyboard: true, requests: true });
+    assert.equal(c.body.shared, null);       // a pasted string is this connection's own
+    assert.deepEqual(Object.keys(c.body).sort(), ["connected", "hint", "map", "missing", "name", "shared", "show", "updatedAt"]);
     assert.deepEqual(Object.keys(c.body.map).sort(), ["atMs", "live", "version"]);
     // The real schema has every table the dashboard reads (the two the app's server adds may not be there yet).
     assert.deepEqual(c.body.missing.filter((m: string) => !["insight_manifest", "insight_calls"].includes(m)), []);
@@ -354,7 +356,7 @@ test("against a real Postgres", { skip: !PG && "XM_TEST_PG not set" }, async (t)
     assert.equal(out.count, 0);
     assert.deepEqual(out.has, [true, false, false, true, false, false]);     // auth.users is not a public table
     assert.deepEqual([out.mapLive, out.usdInr, out.app], [false, shipped.usdInr, "x0"]);
-    assert.deepEqual(out.show, { keyboard: false, requests: false });
+    assert.deepEqual(out.show, { keyboard: true, requests: true });
 
     await assert.rejects(reading((r) => r.q("create table public.xm_was_here (id int)")), /read-only transaction/);
     await assert.rejects(reading((r) => r.q("delete from public.profiles")), /read-only transaction/);
@@ -406,6 +408,7 @@ test("against a real Postgres", { skip: !PG && "XM_TEST_PG not set" }, async (t)
 
   await t.test("the name and what is shown change without the connection string, and only an owner changes them", async () => {
     const before = (await call("GET", src)).body;
+    assert.deepEqual((await call("PUT", src, { show: { keyboard: false, requests: false } })).body.show, { keyboard: false, requests: false });
     const c = await call("PUT", src, { name: "X0", show: { keyboard: true, requests: "yes", other: true } });
     assert.equal(c.status, 200, JSON.stringify(c.body));
     assert.equal(c.body.name, "X0");
@@ -452,6 +455,9 @@ test("against a real Postgres", { skip: !PG && "XM_TEST_PG not set" }, async (t)
     const c = await call("PUT", src, { reuse: "x0bot" });
     assert.equal(c.status, 200, JSON.stringify(c.body));
     assert.equal(c.body.hint, `${host()}/sb`);
+    // Shared, not copied: the string stays under its Users tab, and this connection only names it.
+    assert.equal(c.body.shared, "X0 Bot app");
+    assert.deepEqual({ ...(db.prepare("SELECT url_enc, link FROM insight_app").get() as object) }, { url_enc: "", link: "x0bot" });
     assert.ok(!c.body.missing.includes("profiles"));
     for (const table of ["bot_chat_turns", "token_uses", "you_spend", "code_jobs", "insight_manifest"]) assert.ok(c.body.missing.includes(table), table);
     assert.equal(c.body.map.live, false);
@@ -477,5 +483,36 @@ test("against a real Postgres", { skip: !PG && "XM_TEST_PG not set" }, async (t)
     for (const at of ["/api/sending/apps/x0bot/users/source", "/api/sending/apps/other/users/source", "/api/companies/tailzu/users/source"]) {
       assert.equal((await call("DELETE", at)).status, 200);
     }
+  });
+
+  await t.test("with nothing connected here, a Users tab's connection to the app's database is taken up by itself and shared", async () => {
+    // Disconnected on purpose a moment ago: nothing is taken up, whatever a Users tab has.
+    assert.equal((await call("PUT", "/api/companies/tailzu/users/source", { url: url(COPY), kind: "supabase" })).status, 200);
+    assert.deepEqual((await call("GET", src)).body, { connected: false });
+    // A dashboard where App insights was never disconnected by hand.
+    db.prepare("DELETE FROM meta WHERE key = 'insight_left'").run();
+    // "other" is no database of X0 Bot's and is passed over; the company's is, and is taken. A team member's visit does it too.
+    assert.equal((await call("PUT", "/api/sending/apps/other/users/source", { url: url("sb2"), kind: "supabase" })).status, 200);
+    const got = await call("GET", src, undefined, "team");
+    assert.equal(got.status, 200, JSON.stringify(got.body));
+    assert.deepEqual([got.body.connected, got.body.name, got.body.hint, got.body.shared], [true, "X0 Bot", `${host()}/${COPY}`, "Tailzu"]);
+    assert.deepEqual(got.body.show, { keyboard: true, requests: true });
+    assert.deepEqual({ ...(db.prepare("SELECT url_enc, link FROM insight_app").get() as object) }, { url_enc: "", link: "company:tailzu" });
+    assert.equal(await reading(async (r) => r.has("bot_chat_turns")), true);
+
+    // The database is changed in one place: a new connection under that Users tab, and App insights reads the new one.
+    assert.equal((await call("PUT", "/api/companies/tailzu/users/source", { url: url("x0"), kind: "supabase" })).status, 200);
+    assert.equal((await call("GET", src)).body.hint, `${host()}/x0`);
+    assert.equal(await reading(async (r) => (await r.q<{ d: string }>("select current_database() as d"))[0]!.d), "x0");
+
+    // The Users tab's connection removed: this one goes with it, and the one that is left is not the app's.
+    assert.equal((await call("DELETE", "/api/companies/tailzu/users/source")).status, 200);
+    const left = await call("GET", src);
+    assert.equal(left.body.connected, false);
+    assert.match(left.body.note, /^The connection saved for other's Users tab was tried and can't be used here\. That database doesn't look like X0 Bot's: it has no public\.profiles\.$/);
+    assert.equal(db.prepare("SELECT 1 FROM insight_app").get(), undefined);
+    await assert.rejects(reading(async () => 1), /Connect X0 Bot's database first/);
+    assert.equal((await call("DELETE", "/api/sending/apps/other/users/source")).status, 200);
+    assert.deepEqual((await call("GET", src)).body, { connected: false });       // nothing saved, nothing to say
   });
 });

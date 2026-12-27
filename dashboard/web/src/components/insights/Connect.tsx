@@ -39,7 +39,9 @@ export function Connect({ src, error, onChange }: { src: InsightSource; error: s
     <>
       <PageHead title="Connection" sub={`Everything here is read from ${src.name}'s own database. This dashboard only reads: every query runs in a read-only transaction.`}
         actions={<><Button size="sm" variant="ghost" onClick={() => setEditing(true)}>Change</Button><Button size="sm" variant="ghost" onClick={disconnect}>Disconnect</Button></>} />
-      <Card title="The database" subtitle={<>Connected {ago(src.updatedAt)} as <span className="mono">{src.hint}</span>.</>}>
+      <Card title="The database" subtitle={src.shared
+        ? <>The same connection as {src.shared}'s Users tab, <span className="mono">{src.hint}</span>. Change it there and it changes here.</>
+        : <>Connected {ago(src.updatedAt)} as <span className="mono">{src.hint}</span>.</>}>
         <div className="ins-facts">
           <div>
             <span className="mini-label">The app's map of itself</span>
@@ -56,12 +58,12 @@ export function Connect({ src, error, onChange }: { src: InsightSource; error: s
         </div>
       </Card>
 
-      <Card title="What stays private" subtitle="The People pages show what a person asked the app and what it answered. Some of what people write, the app itself tells them nobody else can see. That is kept out unless you decide otherwise here.">
+      <Card title="Private writing" subtitle="The People pages show what a person asked the app and what it answered. Two kinds of what people write, the app itself tells them nobody else can see. Each has its switch here: off, it is counted and its words are not shown.">
         <div className="ins-private">
           {PRIVATE.map((p) => (
             <label key={p.key} className="toggle-row">
               <Toggle checked={src.show[p.key]} onChange={(on) => setShow(p.key, on)} label={`Show ${p.title}`} />
-              <span><b>{p.title}</b><span className="field-hint">{p.what} {src.show[p.key] ? "Its words are shown on the People pages now." : "Counted, never shown."}</span></span>
+              <span><b>{p.title}</b><span className="field-hint">{p.what} {src.show[p.key] ? "Its words are shown on the People pages." : "Counted, and its words are not shown."}</span></span>
             </label>
           ))}
         </div>
@@ -99,7 +101,7 @@ function Form({ saved, error, onDone, onCancel }: { saved: Extract<InsightSource
       <Card title="The database" subtitle="Only reads, each in a read-only transaction with a time limit. The connection string is stored encrypted and never shown again.">
         <form className="form" onSubmit={save}>
           {others.length > 0 && (
-            <Field label="Use a connection already saved here" hint="The database connected for a Users tab.">
+            <Field label="Use a connection already saved here" hint="The database connected for a Users tab. It is shared, not copied: change it under that Users tab and it changes here.">
               <select className="input select ins-wide" value={reuse} onChange={(e) => { setReuse(e.target.value); if (e.target.value) setUrl(""); }}>
                 <option value="">Paste a connection string instead</option>
                 {others.map((o) => <option key={o.key} value={o.key}>{o.label} · {o.hint}</option>)}

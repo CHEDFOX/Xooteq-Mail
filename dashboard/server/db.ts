@@ -105,6 +105,9 @@ const migrations: string[] = [
      person TEXT NOT NULL, person_label TEXT NOT NULL DEFAULT '', what TEXT NOT NULL);
    CREATE INDEX insight_views_at ON insight_views(at);
    CREATE INDEX insight_views_once ON insight_views(owner_id, person, what, at);`,
+  // App insights may share the connection saved under a Users tab instead of keeping a copy of its own: the key of that
+  // connection (app_user_sources.app_id). The database is then changed in one place.
+  `ALTER TABLE insight_app ADD COLUMN link TEXT;`,
 ];
 
 db.exec("CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT)");

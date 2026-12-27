@@ -602,12 +602,17 @@ floating pill at the foot, as the app's tabs do, and tables read as lists.
 
 One place: **the app's own Postgres database, read only**, the same way the
 Users tab reads (a `READ ONLY` transaction with a 15-second limit; the
-connection string sealed like the AI keys). **App insights → Connection**:
-paste the connection string, or pick one already saved for a Users tab. It has
-to be Supabase's `postgres` login (Connect → Session pooler): a restricted
-login reads nothing through the database's row security, and the Connect
-screen says so rather than showing empty pages. Nothing is ever written to the
-app's database.
+connection string sealed like the AI keys). There is nothing to paste twice:
+with the app's database already connected under a Users tab (a company's, or a
+Sending app's), App insights takes that connection up by itself the first time
+it is opened, and shares it: change the database under that Users tab and it
+changes here; remove it there and App insights is disconnected with it.
+Otherwise **App insights → Connection** takes a connection string of its own,
+or the pick of one saved for a Users tab. Disconnected there by hand, it stays
+disconnected until one is chosen again. It has to be Supabase's `postgres`
+login (Connect → Session pooler): a restricted login reads nothing through the
+database's row security, and the Connect screen says so rather than showing
+empty pages. Nothing is ever written to the app's database.
 
 Two things come from the app's server itself, which writes them into that same
 database once it runs a version with its `insights` part (TAILZU-BACKEND,
@@ -647,14 +652,16 @@ The People pages show what a person asked the app and what it answered: Talk,
 every bot's chat, Xode's chats and jobs, cinema, errands, routines, computer
 tasks, research, Discover, asks made of the meeting bot.
 
-The app's privacy policy and its own screens promise people more than that for
-some of what they write, and the dashboard keeps those promises:
+Two kinds of what people write the app itself calls private, and each has a
+switch under Connection:
 
-- **Private, counted and not shown** unless an owner switches it on under
-  Connection: what was dictated or typed with the keyboard ("Only you can see
-  it" on its history screen), and requests through connected apps with Ask's
-  short memory ("Only you can see them" in the policy). Change what the app
-  tells people before switching either on.
+- **Private writing, shown, with a switch each to hide it**: what was dictated
+  or typed with the keyboard, and requests through connected apps with Ask's
+  short memory. Both are on from the moment a database is connected. The app
+  still tells people otherwise ("Only you can see it" on the keyboard's history
+  screen, "Only you can see them" in the privacy policy, section 11.4): that
+  wording has to change in the app to match. Switched off, a kind is counted
+  and no query reads its words.
 - **Never shown, whatever is switched on**: messages between people in Spaces,
   notes and meeting transcripts, the Book, what bots remember, calendar and plan
   items, the text of files, health and birth details, anything from connected
